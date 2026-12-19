@@ -12,7 +12,8 @@
     "dev": "astro dev",
     "contributions": "node scripts/fetch-contributions.mjs",
     "build": "node scripts/fetch-contributions.mjs && astro build",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "verify": "node scripts/verify.mjs"
   },
   "dependencies": {
     "astro": "^6.4.8"
