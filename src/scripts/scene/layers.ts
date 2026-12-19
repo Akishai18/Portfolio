@@ -33,6 +33,11 @@ export interface Land {
 export function createLand(id: LandId, root: HTMLDivElement): Land {
   let vb = root.dataset.viewbox || '0 0 1440 900', dy = 0;
   const defsSvg = el('svg', { class: 'land-defs', width: 0, height: 0, 'aria-hidden': 'true' }, root), defs = el('defs', {}, defsSvg);
+  /* the measuring stick: an empty, invisible svg with the layers' box, viewBox and fit, that no pan, depth or entrance
+     transform ever touches. The mockup measured its one outer <svg>, which held still while the <g> layers inside it moved;
+     here every layer is an <svg> of its own, so getScreenCTM on a layer would read the layers' own motion as scene geometry
+     (on first paint the entrance holds them 60px down, and the land would be sized for a ground 60px too low) */
+  const ref = el('svg', { class: 'land-ref', viewBox: vb, preserveAspectRatio: 'xMidYMax slice', 'aria-hidden': 'true' }, root) as SVGSVGElement;
   const layers: SVGSVGElement[] = [];
   let moveT = 0;
   const land: Land = {
@@ -40,10 +45,11 @@ export function createLand(id: LandId, root: HTMLDivElement): Land {
     layer(depth, cls) { const s = document.createElementNS(NS, 'svg'); s.setAttribute('class', 'layer' + (cls ? ' ' + cls : '')); s.dataset.depth = String(depth);
       s.setAttribute('viewBox', vb); s.setAttribute('preserveAspectRatio', 'xMidYMax slice'); s.setAttribute('aria-hidden', 'true'); root.appendChild(s); layers.push(s); return s; },
     get viewBox() { return vb; },
-    setViewBox(v) { vb = v; for (const s of layers) s.setAttribute('viewBox', v); },
+    setViewBox(v) { vb = v; ref.setAttribute('viewBox', v); for (const s of layers) s.setAttribute('viewBox', v); },
     get dy() { return dy; },
     setDy(px, animate = true) { dy = px || 0; root.style.transition = animate ? '' : 'none'; root.style.transform = dy ? `translateY(${dy.toFixed(1)}px)` : ''; },
-    ctm({ rest = false } = {}) { const s = layers[0]; if (!s || !s.isConnected) return null; const m = s.getScreenCTM(); if (!m || !rest) return m;
+    /* null until the land is built, as the mockup's svg was empty until then */
+    ctm({ rest = false } = {}) { if (!layers.length || !ref.isConnected) return null; const m = ref.getScreenCTM(); if (!m || !rest) return m;
       /* the root's transform may still be easing toward dy: take out where it actually is now, not where it is going */
       const t = getComputedStyle(root).transform, cur = t && t !== 'none' ? new DOMMatrix(t).m42 : 0;
       return cur ? new DOMMatrix().translate(0, -cur).multiply(m) : m; },

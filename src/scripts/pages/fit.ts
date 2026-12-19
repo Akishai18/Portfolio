@@ -17,7 +17,7 @@ export function fitLand() { const wide = innerWidth > 900, L = (LANDS as any)[S.
   /* how far the land must go down for the words to sit in open sky, never more than a third of the screen */
   const needOf = (Lm: any) => { const gm = Lm.land.ctm({ rest: true }); if (!gm) return 0; const sky0 = new DOMPoint(0, Lm.sky).matrixTransform(gm).y, fit = wide ? [...pg.querySelectorAll<HTMLElement>('[data-fit]')] : [pg.querySelector<HTMLElement>('.pw-head') || pg.querySelector<HTMLElement>('.pw-title')!];
     return Math.max(...fit.map(e => e.getBoundingClientRect().bottom)) + pg.scrollTop + 30 - sky0; }, capped = (n: number) => wide ? Math.max(0, Math.min(innerHeight * .34, n)) : 0;
-  if (S.PAGE === 'about' && LANDS.about.land.ctm()) { sizeSign(pg, capped(needOf(LANDS.about))); const tx = aboutTX(); if (Math.abs(tx - (LANDS.about.TX || 760)) > 16) { buildMeadow(tx); meadowLight(); } }
+  if (S.PAGE === 'about' && LANDS.about.land.ctm()) { liftWords(pg); sizeSign(pg, capped(needOf(LANDS.about))); const tx = aboutTX(); if (Math.abs(tx - (LANDS.about.TX || 760)) > 16) { buildMeadow(tx); meadowLight(); } }
   const gm = L.land.ctm({ rest: true }); if (!gm) return; const sky0 = new DOMPoint(0, L.sky).matrixTransform(gm).y, need = needOf(L);
   S.LAND_DY = capped(need); if (S.PAGE === 'about') S.LAND_DY = seatSign(pg, S.LAND_DY);
   if (S.PAGE === 'milestones') { const sill = pg.querySelector('.cab-sill')!.getBoundingClientRect().top + pg.scrollTop, rail = new DOMPoint(0, L.rail).matrixTransform(gm).y;
@@ -41,6 +41,14 @@ function aboutTX() { const m = LANDS.about.land.ctm({ rest: true }); if (innerWi
    Where a short window has no room for it (or for the words), the land is let down and comes back up as the page
    scrolls, so the sign's feet stay planted the whole way ── */
 const signPost = () => Math.max(28, Math.min(56, innerHeight * .05));
+/* on a window of middling height the words would run to within a few pixels of the bottom while the title sits a long way
+   under the header: the page is pulled up by just what the words lack below, never nearer the header than AB_TOP, and the
+   fade under the header rises with it. The sign is sized afterwards, so it grows into the room this makes */
+const AB_TOP = 76, AB_BELOW = 56;
+function liftWords(pg: HTMLElement) { pg.style.removeProperty('--ab-lift'); if (innerWidth <= 900) return;
+  const pw = pg.querySelector<HTMLElement>('.pw')!, words = pg.querySelector<HTMLElement>('.ab-words')!, base = parseFloat(getComputedStyle(pw).paddingTop) || 0;
+  const over = words.getBoundingClientRect().bottom + pg.scrollTop + AB_BELOW - innerHeight, lift = Math.max(0, Math.min(over, base - AB_TOP));
+  if (lift > 2) pg.style.setProperty('--ab-lift', lift.toFixed(1) + 'px'); }
 /* the bank under the middle of the board, on screen, with the land at rest */
 function groundUnderSign(k: HTMLElement) { const La = LANDS.about, gm = La.land.ctm({ rest: true })!, r = k.querySelector('.k-board')!.getBoundingClientRect(), lx = new DOMPoint((r.left + r.right) / 2, 0).matrixTransform(gm.inverse()).x;
   return new DOMPoint(lx, La.ground!(lx)).matrixTransform(gm).y; }

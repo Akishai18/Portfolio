@@ -149,7 +149,11 @@ Everything above is built and on `redesign_site`. `pnpm verify` passes: every pa
 
 Measured on this Mac (real GPU, 120 Hz): page pans run 60–115 fps steady-state with 11–16 layers composited; the first frame of a pan, when the incoming land's layers are rasterised, costs 42–56 ms (one dropped frame), with no long tasks and 25–45 ms of synchronous script per page change. Focus moves to the page `h1` on every navigation; Escape closes the panel, the viewer, the palette and the menu and returns focus; reduced motion shows everything with crossfades.
 
+Morning review (2026-12-19): Résumé/X links and the hardcoded UI chrome strings confirmed by Akishai. Two changes since:
+- **Land measuring stick** (`layers.ts`). The mockup measured its one outer `<svg>`, which never moved; here each layer is its own `<svg>`, and `getScreenCTM` on a layer read the layers' entrance transform (`.loading` holds them 60px down) as scene geometry, so a page shown at first paint sized its land for a ground 60px too low (the About sign too big and seated below the bank, the other lands let down 60px less than the reference). Every land now carries an empty, invisible `.land-ref` svg with the layers' box, and `ctm()` reads that. Verified: `--land-dy`, `--fade-b`, orb and print positions are now identical to the reference on every page at 1440×900 and 1288×685.
+- **About on middling-height windows** (asked for by Akishai, a deliberate departure from the reference). On a 1512×814 window the reference runs the words to within 20px of the bottom and scrolls, with the title 102px down. `liftWords()` in `pages/fit.ts` pulls the About page up by what the words lack below (56px target), never closer to the header than 76px, and the mask's top fade rises with it; the sign is sized afterwards and grows into the room (427→453px at that size). Windows of 900px and taller are unchanged.
+
 Not done, by design or for Akishai to decide:
-- Résumé/X links taken from the old site (see §7); confirm or change in `content.json`.
+- Résumé/X links taken from the old site (see §7); confirmed 2026-12-19.
 - `GITHUB_TOKEN` in Vercel (optional; the public calendar works today), `VERCEL_DEPLOY_HOOK` secret for the nightly refresh.
 - Apple touch icon (only `favicon.svg` ships); self-hosted fonts (Google Fonts, as the handoff lists).

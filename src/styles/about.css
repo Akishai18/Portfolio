@@ -38,6 +38,11 @@ html[data-page=about] .scene .near,html[data-page=about] .scene .far{opacity:0}
   --kw-day:color-mix(in oklab,#5c3c27 60%,color-mix(in oklab,var(--ridge-4) 76%,var(--ridge-5)));--kw:color-mix(in oklab,var(--kw-day) calc(100% - var(--night,0) * 40%),#06030f);
   --cork:color-mix(in oklab,color-mix(in oklab,#9b7550 80%,var(--sky-horizon)) calc(100% - var(--night,0) * 30%),#120a24);--kw-hi:color-mix(in oklab,var(--kw) 62%,var(--sky-horizon));--kw-lo:color-mix(in oklab,var(--kw) 72%,#000)}
 #page-about .pw{width:min(1210px,calc(100% - 2 * max(var(--gutter),8.3vw)));padding-bottom:10vh}
+/* pulled up on a window of middling height (--ab-lift, set by pages/fit.ts), with the fade under the header rising along */
+@media (min-width:901px){
+  #page-about{--fade-t:calc(84px - var(--ab-lift,0px))}
+  #page-about .pw{padding-top:calc(clamp(92px,12.5vh,128px) - var(--ab-lift,0px))}
+}
 .ab-grid{display:grid;grid-template-columns:minmax(0,1fr) var(--k-w,clamp(420px,37vw,540px));column-gap:clamp(56px,7.4vw,120px);margin-top:clamp(18px,2.8vh,34px);align-items:start}
 .ab-hi{margin:0;font:600 clamp(30px,2.9vw,42px)/1.05 var(--font-sign);letter-spacing:.003em}
 .ab-bio{margin:11px 0 0;max-width:60ch;font:400 clamp(16.5px,1.28vw,19px)/1.5 var(--font-read);text-wrap:pretty}
