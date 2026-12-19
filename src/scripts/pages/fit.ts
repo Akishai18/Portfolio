@@ -40,10 +40,11 @@ function aboutTX() { const m = LANDS.about.land.ctm({ rest: true }); if (innerWi
   const offX = (e: HTMLElement | null) => { let x = 0; for (; e; e = e.offsetParent as HTMLElement | null) x += e.offsetLeft; return x; }, mid = (offX(n) + n.offsetWidth + offX(k) - 14) / 2;
   return Math.max(520, Math.min(1040, new DOMPoint(mid, 0).matrixTransform(m.inverse()).x)); }
 
-/* ── the sign stands on the bank. At every window size the same short length of post shows between the board and the
-   ground: the sign is sized to the room between the first line of the words and the bank, then set down onto the bank.
-   Where a short window has no room for it (or for the words), the land is let down and comes back up as the page
-   scrolls, so the sign's feet stay planted the whole way ── */
+/* ── the sign stands on the bank. Its board hangs level with the first line of the words and its posts run down to the
+   ground, however far that is (plantPosts), so the water shows under it. Only where a short window hasn't the room
+   between the words' first line and the bank for even a length of post under it is the board sized down to fit, and
+   where there's no room for that (or for the words) the land is let down and comes back up as the page scrolls, so the
+   sign's feet stay planted the whole way ── */
 const signPost = () => Math.max(28, Math.min(56, innerHeight * .05));
 /* on many a laptop window the words run down over the water while the title sits a long way under the header. The words
    may come down into the land as far as they do on the 1440×900 mockup (AB_INTO of the land's height, at rest: about to
@@ -72,13 +73,16 @@ function sizeSign(pg: HTMLElement, dy: number) { const grid = pg.querySelector<H
   for (let i = 0; i < 3; i++) { const kb = k.getBoundingClientRect(), bb = k.querySelector('.k-board')!.getBoundingClientRect(), h = bb.bottom - kb.top, w = kb.width;
     const room = groundUnderSign(k) + dy - signPost() - (grid.getBoundingClientRect().top + st); if (h <= room + 1) break;
     const W = Math.max(innerWidth <= 1100 ? 300 : 360, Math.floor(w * room / h)); if (W >= w - 1) break; grid.style.setProperty('--k-w', W + 'px'); } }
-/* set it down on the bank; returns how far the land has to be let down for that */
+/* how far the land has to be let down for the sign to stand (a length of post under the board, bank under its feet) */
 function seatSign(pg: HTMLElement, dy: number) { const grid = pg.querySelector<HTMLElement>('.ab-grid')!, k = pg.querySelector<HTMLElement>('.kiosk')!, words = pg.querySelector<HTMLElement>('.ab-words')!, st = pg.scrollTop, P = signPost();
   k.style.translate = ''; if (innerWidth <= 900) return dy;
   const g0 = groundUnderSign(k), top = grid.getBoundingClientRect().top + st, kb = k.getBoundingClientRect(), bb = k.querySelector('.k-board')!.getBoundingClientRect();
   /* only when the sign at its smallest, or the words themselves, can't fit does the land go further and the page scroll */
   dy = Math.max(Math.max(0, Math.min(dy, bankRoom(k))), top + (bb.bottom - kb.top) + P - g0, words.getBoundingClientRect().bottom + st + 40 - innerHeight);
-  k.style.translate = `0 ${(g0 + dy - P - (bb.bottom + st)).toFixed(1)}px`; return dy; }
+  /* on a tall window the ground is a long way down: rather than stand on stilts, the board comes down to keep its posts
+     no longer than half its own height */
+  const leg = g0 + dy - (bb.bottom + st), legMax = Math.max(P, (bb.bottom - kb.top) * .5); if (leg > legMax) k.style.translate = `0 ${(leg - legMax).toFixed(1)}px`;
+  return dy; }
 /* the page scrolls exactly as far as the land was let down, so at the foot of the scroll the land is back at rest */
 function signScroll(pg: HTMLElement) { const pw = pg.querySelector<HTMLElement>('.pw')!; if (innerWidth <= 900) { pw.style.paddingBottom = ''; return; }
   const k = pg.querySelector<HTMLElement>('.kiosk')!, words = pg.querySelector<HTMLElement>('.ab-words')!, st = pg.scrollTop, ch = pg.clientHeight;
