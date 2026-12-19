@@ -14,9 +14,10 @@ const DEBUG = new URLSearchParams(location.search).has('debug');
 export const landLift = () => S.PAGE === 'about' && innerWidth > 900 ? Math.min(pageEl('about').scrollTop, S.LAND_DY) : 0;
 
 export function fitLand() { const wide = innerWidth > 900, L = (LANDS as any)[S.PAGE]; if (!L || !L.land) { root.style.setProperty('--land-dy', '0px'); return; } if (S.PAGE === 'projects') hangPrints(); const pg = pageEl(S.PAGE);
-  /* how far the land must go down for the words to sit in open sky, never more than a third of the screen */
+  /* how far the land must go down for the words to sit in open sky, never more than a third of the screen. The lake's
+     shore trees stand tall at the land's edge, so About keeps a little more sky under its words */
   const needOf = (Lm: any) => { const gm = Lm.land.ctm({ rest: true }); if (!gm) return 0; const sky0 = new DOMPoint(0, Lm.sky).matrixTransform(gm).y, fit = wide ? [...pg.querySelectorAll<HTMLElement>('[data-fit]')] : [pg.querySelector<HTMLElement>('.pw-head') || pg.querySelector<HTMLElement>('.pw-title')!];
-    return Math.max(...fit.map(e => e.getBoundingClientRect().bottom)) + pg.scrollTop + 30 - sky0; }, capped = (n: number) => wide ? Math.max(0, Math.min(innerHeight * .34, n)) : 0;
+    return Math.max(...fit.map(e => e.getBoundingClientRect().bottom)) + pg.scrollTop + (Lm === LANDS.about ? 40 : 30) - sky0; }, capped = (n: number) => wide ? Math.max(0, Math.min(innerHeight * .34, n)) : 0;
   if (S.PAGE === 'about' && LANDS.about.land.ctm()) { const size = () => sizeSign(pg, capped(needOf(LANDS.about))), b = liftWords(pg, size); size();
     /* the sign grows into the room the lift makes only if the words don't pay for it: a wider sign narrows their column,
        and on some windows that costs a line, which would undo the lift */

@@ -44,6 +44,8 @@ html[data-page=about] .scene .near,html[data-page=about] .scene .far{opacity:0}
   #page-about{--fade-t:calc(84px - var(--ab-lift,0px))}
   #page-about .pw{padding-top:calc(clamp(92px,12.5vh,128px) - var(--ab-lift,0px))}
   #page-about .pw-head{row-gap:calc(24px - 8px * var(--ab-k,0))}
+  /* the words sit a touch higher under the rule than the sign does: the greeting's cap height meets the top of the sign's header */
+  #page-about .ab-words{margin-top:-10px}
   #page-about .ab-grid{margin-top:calc(clamp(18px,2.8vh,34px) - 8px * var(--ab-k,0))}
   #page-about .ab-notes{margin-top:calc(16px - 4px * var(--ab-k,0))}
   #page-about .ab-notes div{padding:calc(4px - 1px * var(--ab-k,0)) 0 calc(3px - 1px * var(--ab-k,0))}
