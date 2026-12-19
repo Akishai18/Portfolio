@@ -17,7 +17,7 @@ export function fitLand() { const wide = innerWidth > 900, L = (LANDS as any)[S.
   /* how far the land must go down for the words to sit in open sky, never more than a third of the screen. The lake's
      shore trees stand tall at the land's edge, so About keeps a little more sky under its words */
   const needOf = (Lm: any) => { const gm = Lm.land.ctm({ rest: true }); if (!gm) return 0; const sky0 = new DOMPoint(0, Lm.sky).matrixTransform(gm).y, fit = wide ? [...pg.querySelectorAll<HTMLElement>('[data-fit]')] : [pg.querySelector<HTMLElement>('.pw-head') || pg.querySelector<HTMLElement>('.pw-title')!];
-    return Math.max(...fit.map(e => e.getBoundingClientRect().bottom)) + pg.scrollTop + (Lm === LANDS.about ? 40 : 30) - sky0; }, capped = (n: number) => wide ? Math.max(0, Math.min(innerHeight * .34, n)) : 0;
+    return Math.max(...fit.map(e => e.getBoundingClientRect().bottom)) + pg.scrollTop + (Lm === LANDS.about ? AB_SKY : 30) - sky0; }, capped = (n: number) => wide ? Math.max(0, Math.min(innerHeight * .34, n)) : 0;
   if (S.PAGE === 'about' && LANDS.about.land.ctm()) { const size = () => sizeSign(pg, capped(needOf(LANDS.about))), b = liftWords(pg, size); size();
     /* the sign grows into the room the lift makes only if the words don't pay for it: a wider sign narrows their column,
        and on some windows that costs a line, which would undo the lift */
@@ -47,20 +47,21 @@ function aboutTX() { const m = LANDS.about.land.ctm({ rest: true }); if (innerWi
    where there's no room for that (or for the words) the land is let down and comes back up as the page scrolls, so the
    sign's feet stay planted the whole way ── */
 const signPost = () => Math.max(28, Math.min(56, innerHeight * .05));
-/* on many a laptop window the words run down over the water while the title sits a long way under the header. The words
-   may come down into the land as far as they do on the 1440×900 mockup (AB_INTO of the land's height, at rest: about to
-   the water's edge); past that the page is pulled up by the difference, never nearer the header than AB_TOP, and the fade
-   under the header rises with it. As it lifts, the column's rhythm closes up too (--ab-k, 0 to 1 over the first AB_RAMP px
-   of lift: the gaps between the title, the rule and the words' blocks each give up a few px, see about.css). The sign is
-   sized afterwards, so it grows into the room all this makes. The words are judged in the mockup's own layout (no lift, the
-   sign sized for that), since how far they run depends on the sign's width: judged in whatever state the last fit left,
-   a first paint with the sign still at its natural width would lift a window the mockup fits */
-const AB_TOP = 68, AB_INTO = .56, AB_RAMP = 24;
+/* the words keep AB_SKY px of sky between their last line and the land's top edge. The land is let down for that first
+   (needOf), but only as far as the bank under the sign's feet allows; on many a laptop window that isn't far enough and
+   the words would run down into the shore trees while the title sits a long way under the header. Whatever the land can't
+   give, the page is pulled up by, never nearer the header than AB_TOP, and the fade under the header rises with it. As it
+   lifts, the column's rhythm closes up too (--ab-k, 0 to 1 over the first AB_RAMP px of lift: the gaps between the title,
+   the rule and the words' blocks each give up a few px, see about.css). The sign is sized afterwards, so it grows into the
+   room all this makes. The words are judged in the page's own layout (no lift, the sign sized for that), since how far
+   they run depends on the sign's width: judged in whatever state the last fit left, a first paint with the sign still at
+   its natural width would lift a window that fits */
+const AB_TOP = 68, AB_SKY = 40, AB_RAMP = 24;
 /* returns the mockup's own sizing (the sign's width, the words' height), for the caller to hold the sign to if need be */
 function liftWords(pg: HTMLElement, size: () => void) { pg.style.removeProperty('--ab-lift'); pg.style.removeProperty('--ab-k'); const gm = LANDS.about.land.ctm({ rest: true }); if (innerWidth <= 900 || !gm) return null; size();
   const pw = pg.querySelector<HTMLElement>('.pw')!, words = pg.querySelector<HTMLElement>('.ab-words')!, base = parseFloat(getComputedStyle(pw).paddingTop) || 0, wr = words.getBoundingClientRect();
-  const sky0 = new DOMPoint(0, LANDS.about.sky).matrixTransform(gm).y, over = wr.bottom + pg.scrollTop - (sky0 + AB_INTO * (innerHeight - sky0));
-  const lift = Math.max(0, Math.min(over, base - AB_TOP));
+  const sky0 = new DOMPoint(0, LANDS.about.sky).matrixTransform(gm).y, maxDy = Math.max(0, Math.min(innerHeight * .34, bankRoom(pg.querySelector<HTMLElement>('.kiosk')!)));
+  const over = wr.bottom + pg.scrollTop + AB_SKY - (sky0 + maxDy), lift = Math.max(0, Math.min(over, base - AB_TOP));
   if (lift > 2) { pg.style.setProperty('--ab-lift', lift.toFixed(1) + 'px'); pg.style.setProperty('--ab-k', Math.min(1, lift / AB_RAMP).toFixed(2)); }
   return { kw: pg.querySelector<HTMLElement>('.ab-grid')!.style.getPropertyValue('--k-w'), h: wr.height }; }
 /* the bank under the middle of the board, on screen, with the land at rest */
