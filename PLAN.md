@@ -124,15 +124,15 @@ Dropped (design.md §12): `#descent` and everything only it used (trail path, co
 
 ## 6. Phases
 
-- [ ] **0. Plan** (this file) and scaffold: new `package.json`, Astro config, folders, handoff committed, media in `public/`, content moved, CLAUDE/DESIGN/PRODUCT written, old site removed from the branch.
-- [ ] **1. Foundations:** tokens → CSS custom properties, base styles, fonts, Layout, the `S` state, colour maths, palette, layer host, util.
-- [ ] **2. Sky engine:** shader, stars + arc (with real data), time modes + panel, orb, ink. Landing renders with a correct sky at every `?t`.
-- [ ] **3. Landing scene:** ridges, mountain, tower, plume, birds, clouds, bluff, hill fitting; hero markup and entrance.
-- [ ] **4. Lands:** gorge, forest, meadow, cab on the layer host; pan + crossfade router; depth.
-- [ ] **5. Pages:** Work (index, drawers, plates) → Projects (prints, lines, marks, panel, Also built) → About (kiosk, polaroids, posters, planting) → Milestones (panes, signs, logbook).
-- [ ] **6. Global:** header/nav/contact, time button, ⌘K, cursor, scroll-past-end, copy, deep links from landing entities.
-- [ ] **7. Polish:** responsive at every breakpoint, a11y pass, performance rules, build size, Lighthouse-ish sanity.
-- [ ] **8. Data + ops:** contributions fetcher, nightly workflow, README, `.env.example`.
+- [x] **0. Plan** (this file) and scaffold: new `package.json`, Astro config, folders, handoff committed, media in `public/`, content moved, CLAUDE/DESIGN/PRODUCT written, old site removed from the branch.
+- [x] **1. Foundations:** tokens → CSS custom properties, base styles, fonts, Layout, the `S` state, colour maths, palette, layer host, util.
+- [x] **2. Sky engine:** shader, stars + arc (with real data), time modes + panel, orb, ink. Landing renders with a correct sky at every `?t`.
+- [x] **3. Landing scene:** ridges, mountain, tower, plume, birds, clouds, bluff, hill fitting; hero markup and entrance.
+- [x] **4. Lands:** gorge, forest, meadow, cab on the layer host; pan + crossfade router; depth.
+- [x] **5. Pages:** Work (index, drawers, plates) → Projects (prints, lines, marks, panel, Also built) → About (kiosk, polaroids, posters, planting) → Milestones (panes, signs, logbook).
+- [x] **6. Global:** header/nav/contact, time button, ⌘K, cursor, scroll-past-end, copy, deep links from landing entities.
+- [x] **7. Polish:** responsive at every breakpoint, a11y pass, performance rules, build size, Lighthouse-ish sanity.
+- [x] **8. Data + ops:** contributions fetcher, nightly workflow, README, `.env.example`.
 
 ## 7. Risks and judgement calls
 
@@ -142,3 +142,14 @@ Dropped (design.md §12): `#descent` and everything only it used (trail path, co
 - **Résumé and X.** The handoff marks both `#`. The current live site links `/resume.pdf` (file kept from the old repo) and `https://x.com/Akishai_S`. Both are wired in and flagged for confirmation in the morning summary. One-line change in `content.json` to revert.
 - **Commit arc data.** Real numbers need either `GITHUB_TOKEN` in Vercel (preferred, GraphQL) or the public calendar scrape (no secret, less robust). The fetcher tries both and falls back to a seeded sample, labelled as such in the build log.
 - **Reference vs design.md disagreements** are resolved in the reference's favour and listed in the summary.
+
+## 8. Status (2026-12-19, overnight build)
+
+Everything above is built and on `redesign_site`. `pnpm verify` passes: every page × desktop/laptop/phone × sunrise/noon/dusk/night renders, no sideways scroll at any width, no console errors; the eleven interactive details match `handoff/screenshots/detail_*`. Production build: 52 KB gzipped JS, 20 KB CSS, 22 KB HTML.
+
+Measured on this Mac (real GPU, 120 Hz): page pans run 60–115 fps steady-state with 11–16 layers composited; the first frame of a pan, when the incoming land's layers are rasterised, costs 42–56 ms (one dropped frame), with no long tasks and 25–45 ms of synchronous script per page change. Focus moves to the page `h1` on every navigation; Escape closes the panel, the viewer, the palette and the menu and returns focus; reduced motion shows everything with crossfades.
+
+Not done, by design or for Akishai to decide:
+- Résumé/X links taken from the old site (see §7); confirm or change in `content.json`.
+- `GITHUB_TOKEN` in Vercel (optional; the public calendar works today), `VERCEL_DEPLOY_HOOK` secret for the nightly refresh.
+- Apple touch icon (only `favicon.svg` ships); self-hosted fonts (Google Fonts, as the handoff lists).
