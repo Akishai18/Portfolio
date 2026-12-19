@@ -44,8 +44,8 @@ html[data-page=about] .scene .near,html[data-page=about] .scene .far{opacity:0}
   #page-about{--fade-t:calc(84px - var(--ab-lift,0px))}
   #page-about .pw{padding-top:calc(clamp(92px,12.5vh,128px) - var(--ab-lift,0px))}
   #page-about .pw-head{row-gap:calc(24px - 8px * var(--ab-k,0))}
-  /* the words sit a touch higher under the rule than the sign does: the greeting's cap height meets the top of the sign's header */
-  #page-about .ab-words{margin-top:-10px}
+  /* the words sit a touch higher under the rule than the sign does, the greeting's cap height a little under the top of the sign's header */
+  #page-about .ab-words{margin-top:-4px}
   /* the rule under the title is drawn the width of the words only, not on under the sign (--k-w is the sign's width, set on the
      page by pages/fit.ts). Its box keeps the full width, so it still wraps under the title */
   #page-about .pw-head::after{--rule-w:calc(100% - var(--k-w,clamp(330px,25vw,368px)) - clamp(56px,7.4vw,120px));background:linear-gradient(var(--rule),var(--rule)) 0 0/var(--rule-w) 100% no-repeat}
