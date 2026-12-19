@@ -25,7 +25,7 @@ const POSTER: [string, string][] = [['-0.7deg', 'e'], ['0.6deg', 'f'], ['-0.5deg
       <div class="ab-words" data-fit>
         <div data-zone="body"><h2 class="ab-hi">{about.greeting}</h2><p class="ab-bio">{about.bio}</p>
         <dl class="ab-notes">{about.notes.map((n) => (<div><dt>{n.label}</dt><dd>{n.text}</dd></div>))}</dl></div>
-        <div class="ab-hello" data-zone="body"><p class="ab-hello-h">{hello.heading}</p><p class="ab-lead">{hello.lead}</p><p class="ab-mail"><a href={`mailto:${hello.email}`}>{user}@<wbr />{domain}</a><CopyButton value={hello.email} class="ab-copy" /></p><p class="ab-links">{hello.links.map((l) => { const Icon = icons[l.label]; return (<a class="ab-link" href={l.href} target="_blank" rel="noopener"><Icon /><span>{l.label}</span></a>); })}</p></div>
+        <div class="ab-hello" data-zone="body"><p class="ab-lead"><strong class="ab-hello-h">{hello.heading}</strong> {hello.lead}</p><div class="ab-row"><p class="ab-mail"><a href={`mailto:${hello.email}`}>{user}@<wbr />{domain}</a><CopyButton value={hello.email} class="ab-copy" /></p><p class="ab-links">{hello.links.map((l) => { const Icon = icons[l.label]; return (<a class="ab-link" href={l.href} target="_blank" rel="noopener" title={l.label}><Icon /><span>{l.label}</span></a>); })}</p></div></div>
       </div>
       <div class="kiosk" aria-label="The trailhead">
         <div class="k-box">
