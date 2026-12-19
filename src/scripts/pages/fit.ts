@@ -18,16 +18,18 @@ export function fitLand() { const wide = innerWidth > 900, L = (LANDS as any)[S.
      shore trees stand tall at the land's edge, so About keeps a little more sky under its words */
   const needOf = (Lm: any) => { const gm = Lm.land.ctm({ rest: true }); if (!gm) return 0; const sky0 = new DOMPoint(0, Lm.sky).matrixTransform(gm).y, fit = wide ? [...pg.querySelectorAll<HTMLElement>('[data-fit]')] : [pg.querySelector<HTMLElement>('.pw-head') || pg.querySelector<HTMLElement>('.pw-title')!];
     return Math.max(...fit.map(e => e.getBoundingClientRect().bottom)) + pg.scrollTop + (Lm === LANDS.about ? AB_SKY : 30) - sky0; }, capped = (n: number) => wide ? Math.max(0, Math.min(innerHeight * .34, n)) : 0;
-  if (S.PAGE === 'about' && LANDS.about.land.ctm()) { const size = () => sizeSign(pg, capped(needOf(LANDS.about))), b = liftWords(pg, size); size();
+  if (S.PAGE === 'about' && LANDS.about.land.ctm()) for (let pass = 0; pass < 2; pass++) { const size = () => sizeSign(pg, capped(needOf(LANDS.about))), b = liftWords(pg, size); size();
     /* the sign grows into the room the lift makes only if the words don't pay for it: a wider sign narrows their column,
        and on some windows that costs a line, which would undo the lift */
-    if (b && b.kw && pg.querySelector('.ab-words')!.getBoundingClientRect().height > b.h + 1) pg.querySelector<HTMLElement>('.ab-grid')!.style.setProperty('--k-w', b.kw);
-    const tx = aboutTX(); if (Math.abs(tx - (LANDS.about.TX || 760)) > 16) { buildMeadow(tx); meadowLight(); } }
+    if (b && b.kw && pg.querySelector('.ab-words')!.getBoundingClientRect().height > b.h + 1) pg.style.setProperty('--k-w', b.kw);
+    /* the lookout moves with the layout, and the meadow (its bank among it) is built around the lookout: if it has to be
+       rebuilt, the ground under the sign has changed since the lift was judged, so the pass is made again on the new ground */
+    const tx = aboutTX(); if (Math.abs(tx - (LANDS.about.TX || 760)) <= 16) break; buildMeadow(tx); meadowLight(); }
   const gm = L.land.ctm({ rest: true }); if (!gm) return; const sky0 = new DOMPoint(0, L.sky).matrixTransform(gm).y, need = needOf(L);
   S.LAND_DY = capped(need); if (S.PAGE === 'about') S.LAND_DY = seatSign(pg, S.LAND_DY);
   if (S.PAGE === 'milestones') { const sill = pg.querySelector('.cab-sill')!.getBoundingClientRect().top + pg.scrollTop, rail = new DOMPoint(0, L.rail).matrixTransform(gm).y;
     S.LAND_DY = Math.max(sill - 28 - rail, wide ? need - 6 : -1e4); }
-  if (DEBUG) console.log('[fit]', S.PAGE, JSON.stringify({ need: +need.toFixed(1), LAND_DY: +S.LAND_DY.toFixed(1), sky0: +sky0.toFixed(1), dy: L.land.dy, gm: [gm.a, gm.d, gm.e, gm.f].map(v => +v.toFixed(1)), rootH: L.land.root.getBoundingClientRect().height, root: L.land.root.style.transform, rail: L.rail ? +new DOMPoint(0, L.rail).matrixTransform(gm).y.toFixed(1) : null, sill: S.PAGE === 'milestones' ? pg.querySelector('.cab-sill')!.getBoundingClientRect().top : null }));
+  if (DEBUG) console.log('[fit]', S.PAGE, JSON.stringify({ need: +need.toFixed(1), LAND_DY: +S.LAND_DY.toFixed(1), sky0: +sky0.toFixed(1), dy: L.land.dy, tx: S.PAGE === 'about' ? LANDS.about.TX : null, bank: S.PAGE === 'about' ? +bankRoom(pg.querySelector<HTMLElement>('.kiosk')!).toFixed(1) : null, g0: S.PAGE === 'about' ? +groundUnderSign(pg.querySelector<HTMLElement>('.kiosk')!).toFixed(1) : null, gm: [gm.a, gm.d, gm.e, gm.f].map(v => +v.toFixed(1)), rootH: L.land.root.getBoundingClientRect().height, root: L.land.root.style.transform, rail: L.rail ? +new DOMPoint(0, L.rail).matrixTransform(gm).y.toFixed(1) : null, sill: S.PAGE === 'milestones' ? pg.querySelector('.cab-sill')!.getBoundingClientRect().top : null }));
   L.land.setDy((S.LAND_DY || S.PAGE === 'milestones') ? S.LAND_DY - (S.PAGE === 'milestones' ? pg.scrollTop : landLift()) : 0, true);
   for (const k in LANDS) if (k !== S.PAGE) (LANDS as any)[k].land.setDy(0, false);
   root.style.setProperty('--land-dy', S.LAND_DY.toFixed(1) + 'px'); if (S.PAGE === 'about') { plantPosts(); signScroll(pg); }
@@ -63,7 +65,7 @@ function liftWords(pg: HTMLElement, size: () => void) { pg.style.removeProperty(
   const sky0 = new DOMPoint(0, LANDS.about.sky).matrixTransform(gm).y, maxDy = Math.max(0, Math.min(innerHeight * .34, bankRoom(pg.querySelector<HTMLElement>('.kiosk')!)));
   const over = wr.bottom + pg.scrollTop + AB_SKY - (sky0 + maxDy), lift = Math.max(0, Math.min(over, base - AB_TOP));
   if (lift > 2) { pg.style.setProperty('--ab-lift', lift.toFixed(1) + 'px'); pg.style.setProperty('--ab-k', Math.min(1, lift / AB_RAMP).toFixed(2)); }
-  return { kw: pg.querySelector<HTMLElement>('.ab-grid')!.style.getPropertyValue('--k-w'), h: wr.height }; }
+  return { kw: pg.style.getPropertyValue('--k-w'), h: wr.height }; }
 /* the bank under the middle of the board, on screen, with the land at rest */
 function groundUnderSign(k: HTMLElement) { const La = LANDS.about, gm = La.land.ctm({ rest: true })!, r = k.querySelector('.k-board')!.getBoundingClientRect(), lx = new DOMPoint((r.left + r.right) / 2, 0).matrixTransform(gm.inverse()).x;
   return new DOMPoint(lx, La.ground!(lx)).matrixTransform(gm).y; }
@@ -71,10 +73,10 @@ function groundUnderSign(k: HTMLElement) { const La = LANDS.about, gm = La.land.
 const bankRoom = (k: HTMLElement) => innerHeight - Math.max(24, innerHeight * .03) - groundUnderSign(k);
 /* narrower, never taller: the board keeps its proportions, so a narrower sign is a shorter one */
 function sizeSign(pg: HTMLElement, dy: number) { const grid = pg.querySelector<HTMLElement>('.ab-grid')!, k = pg.querySelector<HTMLElement>('.kiosk')!, st = pg.scrollTop;
-  grid.style.removeProperty('--k-w'); k.style.translate = ''; if (innerWidth <= 900) return; dy = Math.max(0, Math.min(dy, bankRoom(k)));
+  pg.style.removeProperty('--k-w'); k.style.translate = ''; if (innerWidth <= 900) return; dy = Math.max(0, Math.min(dy, bankRoom(k)));
   for (let i = 0; i < 3; i++) { const kb = k.getBoundingClientRect(), bb = k.querySelector('.k-board')!.getBoundingClientRect(), h = bb.bottom - kb.top, w = kb.width;
     const room = groundUnderSign(k) + dy - signPost() - (grid.getBoundingClientRect().top + st); if (h <= room + 1) break;
-    const W = Math.max(innerWidth <= 1100 ? 300 : 360, Math.floor(w * room / h)); if (W >= w - 1) break; grid.style.setProperty('--k-w', W + 'px'); } }
+    const W = Math.max(innerWidth <= 1100 ? 300 : 360, Math.floor(w * room / h)); if (W >= w - 1) break; pg.style.setProperty('--k-w', W + 'px'); } }
 /* how far the land has to be let down for the sign to stand (a length of post under the board, bank under its feet) */
 function seatSign(pg: HTMLElement, dy: number) { const grid = pg.querySelector<HTMLElement>('.ab-grid')!, k = pg.querySelector<HTMLElement>('.kiosk')!, words = pg.querySelector<HTMLElement>('.ab-words')!, st = pg.scrollTop, P = signPost();
   k.style.translate = ''; if (innerWidth <= 900) return dy;

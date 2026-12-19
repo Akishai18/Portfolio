@@ -46,6 +46,9 @@ html[data-page=about] .scene .near,html[data-page=about] .scene .far{opacity:0}
   #page-about .pw-head{row-gap:calc(24px - 8px * var(--ab-k,0))}
   /* the words sit a touch higher under the rule than the sign does: the greeting's cap height meets the top of the sign's header */
   #page-about .ab-words{margin-top:-10px}
+  /* the rule under the title is drawn the width of the words only, not on under the sign (--k-w is the sign's width, set on the
+     page by pages/fit.ts). Its box keeps the full width, so it still wraps under the title */
+  #page-about .pw-head::after{--rule-w:calc(100% - var(--k-w,clamp(330px,25vw,368px)) - clamp(56px,7.4vw,120px));background:linear-gradient(var(--rule),var(--rule)) 0 0/var(--rule-w) 100% no-repeat}
   #page-about .ab-grid{margin-top:calc(clamp(18px,2.8vh,34px) - 8px * var(--ab-k,0))}
   #page-about .ab-notes{margin-top:calc(16px - 4px * var(--ab-k,0))}
   #page-about .ab-notes div{padding:calc(4px - 1px * var(--ab-k,0)) 0 calc(3px - 1px * var(--ab-k,0))}
@@ -151,7 +154,8 @@ a.ab-link:hover{translate:0 -1px;background:color-mix(in srgb,currentColor 11%,t
 .k-small{container-type:inline-size;align-self:stretch;padding:5px 5px 0}
 .k-small .k-cap{font-size:min(13.5px,14cqi);line-height:1.08;padding:5px 1px 6px;white-space:normal;overflow:visible;text-overflow:clip;text-wrap:balance}
 
-@media (max-width:1100px){.ab-grid{grid-template-columns:minmax(0,1fr) var(--k-w,clamp(300px,30vw,368px));column-gap:44px}.ab-notes div{grid-template-columns:78px minmax(0,1fr);gap:12px}}
+@media (max-width:1100px){.ab-grid{grid-template-columns:minmax(0,1fr) var(--k-w,clamp(300px,30vw,368px));column-gap:44px}.ab-notes div{grid-template-columns:78px minmax(0,1fr);gap:12px}
+  #page-about .pw-head::after{--rule-w:calc(100% - var(--k-w,clamp(300px,30vw,368px)) - 44px)}}
 @media (max-width:900px){
   #page-about{-webkit-mask-image:linear-gradient(to bottom,transparent 0,transparent calc(var(--fade-t) - 40px),#000 var(--fade-t),#000 calc(100% - var(--fade-b,22%)),transparent calc(100% - var(--fade-b,22%) + 120px));
     mask-image:linear-gradient(to bottom,transparent 0,transparent calc(var(--fade-t) - 40px),#000 var(--fade-t),#000 calc(100% - var(--fade-b,22%)),transparent calc(100% - var(--fade-b,22%) + 120px))}
