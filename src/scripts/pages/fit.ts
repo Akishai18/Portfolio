@@ -41,14 +41,16 @@ function aboutTX() { const m = LANDS.about.land.ctm({ rest: true }); if (innerWi
    Where a short window has no room for it (or for the words), the land is let down and comes back up as the page
    scrolls, so the sign's feet stay planted the whole way ── */
 const signPost = () => Math.max(28, Math.min(56, innerHeight * .05));
-/* on a window of middling height the words would run to within a few pixels of the bottom while the title sits a long way
-   under the header: the page is pulled up by just what the words lack below, never nearer the header than AB_TOP, and the
-   fade under the header rises with it. The sign is sized afterwards, so it grows into the room this makes */
-const AB_TOP = 76, AB_BELOW = 56;
-function liftWords(pg: HTMLElement) { pg.style.removeProperty('--ab-lift'); if (innerWidth <= 900) return;
+/* on a window of middling height the words would run down over the water while the title sits a long way under the
+   header: the page is pulled up by what the words lack below, never nearer the header than AB_TOP, and the fade under the
+   header rises with it. As it lifts, the column's rhythm closes up too (--ab-k, 0 to 1 over the first AB_RAMP px of lift:
+   the gaps between the title, the rule and the words' blocks each give up a few px, see about.css), so the words end
+   well clear of the bottom. The sign is sized afterwards, so it grows into the room all this makes */
+const AB_TOP = 68, AB_BELOW = 56, AB_RAMP = 24;
+function liftWords(pg: HTMLElement) { pg.style.removeProperty('--ab-lift'); pg.style.removeProperty('--ab-k'); if (innerWidth <= 900) return;
   const pw = pg.querySelector<HTMLElement>('.pw')!, words = pg.querySelector<HTMLElement>('.ab-words')!, base = parseFloat(getComputedStyle(pw).paddingTop) || 0;
   const over = words.getBoundingClientRect().bottom + pg.scrollTop + AB_BELOW - innerHeight, lift = Math.max(0, Math.min(over, base - AB_TOP));
-  if (lift > 2) pg.style.setProperty('--ab-lift', lift.toFixed(1) + 'px'); }
+  if (lift > 2) { pg.style.setProperty('--ab-lift', lift.toFixed(1) + 'px'); pg.style.setProperty('--ab-k', Math.min(1, lift / AB_RAMP).toFixed(2)); } }
 /* the bank under the middle of the board, on screen, with the land at rest */
 function groundUnderSign(k: HTMLElement) { const La = LANDS.about, gm = La.land.ctm({ rest: true })!, r = k.querySelector('.k-board')!.getBoundingClientRect(), lx = new DOMPoint((r.left + r.right) / 2, 0).matrixTransform(gm.inverse()).x;
   return new DOMPoint(lx, La.ground!(lx)).matrixTransform(gm).y; }
