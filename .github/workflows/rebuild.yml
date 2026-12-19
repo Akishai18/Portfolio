@@ -1,0 +1,26 @@
+# The commit arc on the landing is baked in at build time. This pings a Vercel
+# deploy hook once a day so the past year of contributions stays current.
+#
+# Setup (one time, in Vercel): Project → Settings → Git → Deploy Hooks → create a
+# hook for the production branch, then add its URL to this repo's Actions secrets
+# as VERCEL_DEPLOY_HOOK. Nothing runs until that secret exists.
+name: Nightly rebuild
+
+on:
+  schedule:
+    - cron: '17 9 * * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger the Vercel deploy hook
+        env:
+          HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "VERCEL_DEPLOY_HOOK is not set; skipping."
+            exit 0
+          fi
+          curl -fsS -X POST "$HOOK" > /dev/null && echo "Deploy triggered."

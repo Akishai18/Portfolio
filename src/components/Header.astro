@@ -1,0 +1,41 @@
+---
+import content from '../content/content.json';
+import GitHub from './icons/GitHub.astro';
+import LinkedIn from './icons/LinkedIn.astro';
+import Mail from './icons/Mail.astro';
+import Resume from './icons/Resume.astro';
+import X from './icons/X.astro';
+import CopyButton from './icons/CopyButton.astro';
+
+/* the tabs, in page order; "Contact" opens the card rather than a page */
+const tabs = [
+  { id: 'about', label: content.about.title },
+  { id: 'work', label: content.work.title },
+  { id: 'projects', label: content.projects.title },
+  { id: 'milestones', label: content.milestones.title },
+];
+const contactLabel = 'Contact';
+/* the card's rows: "LinkedIn linkedin.com/in/akishai" → a bold name and a small detail */
+const icons = { LinkedIn, GitHub, Résumé: Resume, X, Email: Mail } as Record<string, any>;
+const rows = content.contact_menu.map((m) => { const i = m.label.indexOf(' '); const name = i < 0 ? m.label : m.label.slice(0, i); return { name, small: i < 0 ? '' : m.label.slice(i + 1), href: m.href, Icon: icons[name], external: /^https?:|\.pdf$/.test(m.href) }; });
+const mail = rows.find((r) => r.name === 'Email');
+const others = rows.filter((r) => r.name !== 'Email');
+---
+<header class="header" id="header">
+  <a class="brand" href="#/" data-go="home" aria-label="Akishai, home"><svg aria-hidden="true"><use href="#mark"></use></svg></a>
+  <nav class="nav t-ui" aria-label="Sections">
+    <span class="tabs-row">{tabs.map((t) => <a class="tab" href={`#/${t.id}`} data-go={t.id}>{t.label}</a>)}<a class="tab" href="#/contact" data-go="contact">{contactLabel}<svg class="tab-caret" viewBox="0 0 10 6" aria-hidden="true"><path d="M1.2 1.2 5 4.8 8.8 1.2"></path></svg></a><i class="tab-mark" aria-hidden="true"></i></span>
+    <div class="cc" id="contact-card" role="menu" aria-label={contactLabel} hidden>
+      <p class="cc-h" role="presentation">{content.about.say_hello.heading}</p>
+      {others.map((r) => (
+        <a class="cc-item" role="menuitem" href={r.href} target={r.external ? '_blank' : undefined} rel={r.external ? 'noopener' : undefined}><r.Icon /><span class="cc-t"><b>{r.name}</b><small>{r.small}</small></span></a>
+      ))}
+      <div class="cc-row">
+        <a class="cc-item" role="menuitem" href={mail.href}><Mail /><span class="cc-t"><b>{mail.name}</b><small>{mail.small}</small></span></a>
+        <CopyButton value={content.site.email} class="cc-copy" />
+      </div>
+    </div>
+    <button class="btn" id="time-btn" type="button" aria-expanded="false" aria-controls="timepanel"><i class="dial" id="dial" aria-hidden="true"><i></i></i><span id="time-label"></span><span class="phase" id="phase-label"></span></button>
+    <button class="btn" id="k-btn" type="button" aria-label="Open command menu"><span class="kbd">⌘K</span></button>
+  </nav>
+</header>

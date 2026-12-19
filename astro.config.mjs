@@ -1,20 +1,21 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 
-import tailwindcss from '@tailwindcss/vite';
-
-import react from '@astrojs/react';
-
-// https://astro.build/config
 export default defineConfig({
-  // Canonical base URL — drives <link rel="canonical">, og:url, the
-  // sitemap.xml endpoint, and any `new URL(...)` usage in templates.
-  // Update if you ever change the production domain.
+  // Canonical base URL: drives <link rel="canonical">, og:url and the sitemap.
   site: 'https://akishai.com',
-
-  vite: {
-    plugins: [tailwindcss()]
+  output: 'static',
+  // The toolbar injects UI into the page; it would show up in reference screenshots.
+  devToolbar: { enabled: false },
+  build: {
+    // One CSS file, cached: the sheet is far past the inline threshold anyway.
+    inlineStylesheets: 'never',
   },
-
-  integrations: [react()]
+  vite: {
+    build: {
+      // Keep the SVG cursors and noise masks as data URIs in CSS (they are tiny);
+      // never inline binary assets into the bundle.
+      assetsInlineLimit: 0,
+    },
+  },
 });

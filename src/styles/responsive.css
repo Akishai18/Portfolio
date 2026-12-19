@@ -1,0 +1,21 @@
+/* ── breakpoints that re-lay the hero: these come last so they override the hero's base rules in landing.css ── */
+/* very wide screens crop the scene hard from the top, which lifts the treeline toward the name: keep the name clear of it */
+@media (min-aspect-ratio:2/1) and (min-width:1101px){.hero-title{top:clamp(76px,10vh,120px)}}
+/* below 1100px the intro no longer fits on the hillside beside the valley, so the hero stacks: scene, then name, then intro */
+@media (min-width:901px) and (max-width:1100px){
+  .hero{height:auto;min-height:0}
+  .scene{height:var(--scene-h,62svh);inset:0 0 auto 0;overflow:hidden}
+  .hero-title{position:relative;left:auto;top:auto;margin:calc(var(--scene-h,62svh) - 16px) var(--gutter) var(--space-5);color:var(--ink);min-width:0}
+  .hero-head{font-size:clamp(72px,11vw,104px)}.hero-title{width:auto;max-width:640px}
+  }
+/* landscape screens that stack the hero (small laptop windows, tablets on their side) cropped the sky to a strip under
+   the nav; there the scene keeps nearer its natural proportions, and the name still starts above the fold */
+@media (max-width:1100px) and (min-aspect-ratio:5/4) and (min-height:500px){.hero{--scene-h:min(84svh,58vw)}}
+@media (max-width:900px){
+  .hero{height:auto;min-height:0}
+  .scene{height:var(--scene-h,56svh);inset:0 0 auto 0;overflow:hidden}
+  .hero-title{position:relative;left:auto;top:auto;margin:calc(var(--scene-h,56svh) - 16px) var(--gutter) var(--space-5);color:var(--ink);min-width:0}
+  .hero-head{font-size:clamp(60px,17vw,84px)}.hero-title{width:auto}.hero-title .sum{font-size:17px}.hero-head::after{height:2px}
+  body{font-size:18px}
+}
+

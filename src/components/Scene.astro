@@ -1,0 +1,17 @@
+---
+/* The scene behind every page: the sky shader, the stars and commit arc, the sun and moon, two strips of cloud, and one
+   land per page. Each land is a composited layer host (src/scripts/scene/layers.ts): a div that the scripts fill with one
+   <svg class="layer"> per depth, so a pan or a lean moves layers without repainting the scene. */
+---
+<div class="scene" aria-hidden="true">
+  <canvas id="sky"></canvas><canvas id="stars"></canvas>
+  <svg id="orbsvg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice"></svg>
+  <div class="far" data-speed=".08"><svg id="farclouds" viewBox="0 400 2880 160" preserveAspectRatio="none"></svg></div>
+  <div class="near" data-speed=".1"><svg id="nearclouds" viewBox="0 350 2880 170" preserveAspectRatio="none"></svg></div>
+  <div class="land" id="ridges" data-viewbox="0 0 1440 900"></div>
+  <div class="land" id="gorge" data-viewbox="0 0 1440 900"></div>
+  <div class="land" id="forest" data-viewbox="0 0 1440 900"></div>
+  <div class="land" id="meadow" data-viewbox="0 0 1440 900"></div>
+  <div class="land" id="cab" data-viewbox="0 0 1440 900"></div>
+  <div class="cursor-light" id="cursor-light"></div>
+</div>

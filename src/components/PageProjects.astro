@@ -1,0 +1,74 @@
+---
+/* Projects: the list down the left stays put; the right side scrolls down through the three prints on their lines, then the
+   paper notes of "Also built". Structure, classes and ids match the reference markup; pages/projects.ts, ui/marks.ts and
+   ui/story.ts depend on them. */
+import { content, media, splitFigure, hostOf } from '@/lib/content';
+import GitHub from '@/components/icons/GitHub.astro';
+import External from '@/components/icons/External.astro';
+import Arrow from '@/components/icons/Arrow.astro';
+
+const { projects } = content;
+const main = projects.main;
+const also = projects.also_built;
+
+/* the prints' tilt on their pegs */
+const TILT: Record<string, string> = { squawk: '-0.7deg', signalm: '1.1deg', apollo: '-0.9deg' };
+/* what the recordings show, for assistive tech; carried over from the reference, not in content.json */
+const MEDIA_LABEL: Record<string, string> = {
+  squawk: "Squawk flagging a readback that doesn't match its clearance, live on the radar",
+  signalm: 'SignalM forecasting market regimes',
+  apollo: "Apollo's visualizer: a mean-reversion strategy on AAPL passing walk-forward validation",
+};
+const OBJECT_POSITION: Record<string, string> = { apollo: '64% 0%' };
+const VIDEO_START: Record<string, string> = { squawk: '26' };
+/* UI chrome, not copy */
+const labels = { more: 'What I built', fullStory: 'the full story', builtWith: 'Built with' };
+
+/* the small framed thumbnail in the list: the video's still, or the photo */
+const still = (p: (typeof main)[number]) => p.media.video ? media(p.media.video.replace(/\.mp4$/, '.jpg')) : media(p.media.poster!);
+const slug = (img: string) => img.match(/also-([a-z0-9]+)\.webp$/)![1];
+const bySlug = (s: string) => media(also.items.find((it) => slug(it.image) === s)!.image);
+const alsoThumb = `background:url(${bySlug('nutriscan')}) 0 0/50% 50% no-repeat,url(${bySlug('poseperfect')}) 100% 0/50% 50% no-repeat,url(${bySlug('heartdisease')}) 0 100%/50% 50% no-repeat,url(${bySlug('tetrisreload')}) 100% 100%/50% 50% no-repeat`;
+/* each note's tilt on the line and its photo's tilt on the note */
+const NOTE_TILT: Record<string, [string, string]> = {
+  nutriscan: ['-0.8deg', '1.3deg'], homepricepre: ['0.6deg', '-1.0deg'], pineapplepat: ['-0.4deg', '0.6deg'],
+  poseperfect: ['0.9deg', '-1.4deg'], heartdisease: ['-0.6deg', '1.0deg'], careerbot: ['0.5deg', '-0.8deg'], tetrisreload: ['-0.3deg', '0.5deg'],
+};
+/* three, three, then one centred */
+const rows = [also.items.slice(0, 3), also.items.slice(3, 6), also.items.slice(6)];
+---
+<section class="pg" id="page-projects" data-page="projects" aria-labelledby="pp-title">
+      <div class="pw"><header class="pw-head" data-zone="head"><h1 class="pw-title t-poster worn" id="pp-title" tabindex="-1">{projects.title}</h1></header><div class="ppx-grid"><nav class="ppx-index" data-zone="body" aria-label="Projects"><ul role="list">{main.map((p) => (<li><a href={`#ppd-${p.id}`} data-stop={p.id}><span class="th" style={`background-image:url(${still(p)})`}></span><span>{p.title}<small>{p.subtitle}</small></span></a></li>))}<li><a href="#ppd-also" data-stop="also"><span class="th" style={alsoThumb}></span><span>{also.title}</span></a></li></ul></nav><div class="ppx-col">
+        {main.map((p, i) => (
+        <section class="ppd-sec" id={`ppd-${p.id}`} data-stop={p.id} aria-label={p.title}>
+          <svg class="pp-line" aria-hidden="true"><path/><path class="knots"/></svg>
+          <div class="ppd-body" data-hang data-fit={i === 0 || undefined}>
+            <button class="pp-print" type="button" data-id={p.id} style={`--r:${TILT[p.id]}`} aria-haspopup="dialog" aria-label={`${p.title}: ${labels.fullStory}`}><span class="pp-ph">{p.media.video
+              ? <video data-start={VIDEO_START[p.id]} src={media(p.media.video)} poster={still(p)} muted playsinline preload="none" aria-label={MEDIA_LABEL[p.id]} style={`object-position:${OBJECT_POSITION[p.id] || '50% 50%'}`}></video>
+              : <img src={media(p.media.poster!)} alt={MEDIA_LABEL[p.id]} decoding="async" style={`object-position:${OBJECT_POSITION[p.id] || '50% 50%'}`}>}</span><span class="pp-cap" aria-hidden="true">{p.print_caption}</span></button>
+            <div class="pp-info" data-zone="body">
+              <div class="pp-head"><h2 class="pp-name t-poster">{p.title}</h2><p class="pp-sub">{p.subtitle}</p><i class="pmark" data-mark={p.id} aria-hidden="true"><svg></svg></i></div>
+              <p class="pp-what">{p.summary}</p>
+              <dl class="pp-facts">{p.figures.map((f) => { const s = splitFigure(f.value); return (<div><dt>{s ? <>{s[0]}<span class="lt">{' → '}</span>{s[1]}</> : f.value}</dt><dd>{f.caption}</dd></div>); })}</dl>
+              <ul class="pp-chips" role="list" aria-label={labels.builtWith}>{p.tags.map((t) => <li>{t}</li>)}</ul>
+              <p class="pp-acts"><button class="pp-more" type="button" aria-haspopup="dialog" data-story={p.id}>{labels.more}<Arrow /></button>{p.links.map((l) => (<a class="pp-link" href={l.href} target="_blank" rel="noopener" title={hostOf(l.href)} aria-label={`${p.title}: ${l.label}`}>{l.label === 'GitHub' ? <GitHub /> : <External />}<span>{l.label}</span></a>))}</p>
+            </div>
+          </div>
+        </section>
+        ))}
+        <section class="ppd-sec ppd-also" id="ppd-also" data-stop="also" aria-labelledby="ppd-also-t">
+          <h2 class="pp-also-h pp-name t-poster" id="ppd-also-t" data-zone="body">{also.title}</h2>
+          {rows.map((row, ri) => (
+          <div class:list={['ppd-row', { solo: ri === 2 }]}>
+            <svg class="pp-line" aria-hidden="true"><path/><path class="knots"/></svg>
+            <div class="pp-notes" data-hang>{row.map((it) => { const s = slug(it.image), [r, rp] = NOTE_TILT[s]; return (
+              <article class="pnote" id={`ppd-${s}`} data-stop={s} style={`--r:${r};--rp:${rp}`}>
+                <div class="pn-top"><span class="pn-ph"><img src={media(it.image)} alt={it.name} loading="lazy" decoding="async"></span><h3>{it.name}</h3></div>
+                <p class="w">{it.description}</p>
+                <p class="pp-acts"><a class="pp-link" href={it.github} target="_blank" rel="noopener" title={hostOf(it.github)} aria-label={`${it.name}: GitHub`}><GitHub /><span>GitHub</span></a></p>
+              </article>); })}</div>
+          </div>
+          ))}
+        </section>
+      </div></div></div>
+</section>

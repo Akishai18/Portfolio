@@ -1,0 +1,31 @@
+---
+/* The three project panels, as <template>s that ui/story.ts clones into the sheet dialog when a print or
+   "What I built" is pressed. Words from content.projects.main[].panel. */
+import { content, media, splitFigure, hostOf } from '@/lib/content';
+import GitHub from '@/components/icons/GitHub.astro';
+import External from '@/components/icons/External.astro';
+
+const main = content.projects.main;
+/* what the recordings show, for assistive tech; carried over from the reference, not in content.json */
+const MEDIA_LABEL: Record<string, string> = {
+  squawk: "Squawk flagging a readback that doesn't match its clearance, live on the radar",
+  signalm: 'SignalM forecasting market regimes',
+  apollo: "Apollo's visualizer: a mean-reversion strategy on AAPL passing walk-forward validation",
+};
+const OBJECT_POSITION: Record<string, string> = { apollo: '64% 0%' };
+const still = (p: (typeof main)[number]) => p.media.video ? media(p.media.video.replace(/\.mp4$/, '.jpg')) : media(p.media.poster!);
+/* UI chrome, not copy */
+const labels = { glance: 'At a glance', builtWith: 'Built with', how: 'What I built' };
+---
+{main.map((p) => (
+<template id={`story-${p.id}`}>
+  <figure class="story-pic shot">{p.media.video
+    ? <video src={media(p.media.video)} poster={still(p)} muted loop playsinline preload="none" aria-label={MEDIA_LABEL[p.id]} style={`object-position:${OBJECT_POSITION[p.id] || '50% 50%'}`}></video>
+    : <img src={media(p.media.poster!)} alt={MEDIA_LABEL[p.id]} loading="lazy" decoding="async" style={`object-position:${OBJECT_POSITION[p.id] || '50% 50%'}`}>}</figure>
+  <div class="story-body">
+    <h2 class="story-title t-poster" id="story-title">{p.title}</h2>
+    <p class="story-what">{p.panel.tagline}</p>
+    <div class="story-cols"><p class="story-lede">{p.summary}</p><aside class="story-side" aria-label={labels.glance}><dl class="story-facts">{p.figures.map((f) => { const s = splitFigure(f.value); return (<div><dt>{s ? <>{s[0]}<span class="lt">{' → '}</span>{s[1]}</> : f.value}</dt><dd>{f.caption}</dd></div>); })}</dl><section class="story-built"><h3>{labels.builtWith}</h3><ul class="story-chips" role="list">{p.panel.built_with.map((t) => <li>{t}</li>)}</ul></section><div class="plinks story-plinks">{p.links.map((l) => (<a class="plink" href={l.href} target="_blank" rel="noopener" title={l.label === 'GitHub' ? undefined : hostOf(l.href)}>{l.label === 'GitHub' ? <GitHub /> : <External />}<span>{l.label}</span></a>))}</div></aside><section class="story-how"><h3>{labels.how}</h3><p>{p.panel.what_i_built_intro}</p><ul>{p.panel.what_i_built.map((b) => <li>{b}</li>)}</ul></section></div>
+  </div>
+</template>
+))}

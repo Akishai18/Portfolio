@@ -1,0 +1,28 @@
+---
+/* Milestones: up in the lookout's cab. Four window panes, one honour each, an enamel sign on the sill; below, the desk
+   with the logbook open on it. Structure, classes and ids match the reference markup; pages/milestones.ts depends on them. */
+import { content } from '@/lib/content';
+
+const { milestones } = content;
+const TILT: Record<string, string> = { deca: '-1.4deg', imc: '1.1deg', htn: '-0.7deg', schulich: '1.6deg' };
+/* the handwriting on the pages is UI chrome, not copy */
+const pen = { left: 'Logbook', right: 'everything else, continued', more: 'more to come' };
+const [competitions, ...rest] = milestones.logbook;
+---
+<section class="pg" id="page-milestones" data-page="milestones" aria-labelledby="ms-title">
+  <div class="cab">
+    <div class="cab-win pw">
+      <i class="cw post l" aria-hidden="true"></i><i class="cw post r" aria-hidden="true"></i><i class="cw tr" aria-hidden="true"></i><i class="cw mull" style="--col:3" aria-hidden="true"></i><i class="cw mull" style="--col:5" aria-hidden="true"></i><i class="cw mull" style="--col:7" aria-hidden="true"></i><i class="gl" style="--col:2;--row:1" aria-hidden="true"></i><i class="gl" style="--col:2;--row:3" aria-hidden="true"></i><i class="gl" style="--col:4;--row:1" aria-hidden="true"></i><i class="gl" style="--col:4;--row:3" aria-hidden="true"></i><i class="gl" style="--col:6;--row:1" aria-hidden="true"></i><i class="gl" style="--col:6;--row:3" aria-hidden="true"></i><i class="gl" style="--col:8;--row:1" aria-hidden="true"></i><i class="gl" style="--col:8;--row:3" aria-hidden="true"></i>
+      <h1 class="pw-title t-poster ms-h" id="ms-title" tabindex="-1" data-zone="head">{milestones.title}</h1>
+      {milestones.windows.map((w, i) => (<article class="ms-hl" style={`--col:${2 + i * 2}`} data-k={w.id} data-zone="body" aria-labelledby={`msh-${w.id}`}><p class="ms-num"><b class="t-poster">{w.big}</b><span>{w.under_big}</span></p><h2 class="ms-title" id={`msh-${w.id}`}>{w.title}</h2><p class="ms-note" data-fit>{w.note}</p><p class="ms-plate" style={`--brand:${w.sign_color};--r:${TILT[w.id]}`}><b>{w.sign}</b> {w.sign_year}</p></article>))}
+    </div>
+    <div class="cab-sill" aria-hidden="true"></div>
+    <div class="cab-desk">
+      <div class="logbook" role="group" aria-label="Logbook: everything else">
+        <div class="lb-page l"><p class="lb-pen" aria-hidden="true">{pen.left}</p><section><h3>{competitions.section}</h3><ul role="list">{competitions.entries.map((e) => (<li><p class="lb-what">{e.title}<span>{e.detail}</span></p>{e.value && <b class="lb-val">{e.value}</b>}</li>))}</ul></section></div>
+        <div class="lb-page r"><p class="lb-pen sm" aria-hidden="true">{pen.right}</p>{rest.map((sec) => (<section><h3>{sec.section}</h3><ul role="list">{sec.entries.map((e) => (<li><p class="lb-what">{e.title}<span>{e.detail}</span></p>{e.value && <b class="lb-val">{e.value}</b>}</li>))}</ul></section>))}<p class="lb-pen more" aria-hidden="true">{pen.more}</p></div>
+        <svg class="lb-pencil" viewBox="0 0 180 22" aria-hidden="true"><path d="M4 11 20 5h146l10 6-10 6H20z" fill="#c99b45"/><path d="M20 5h146v4H20z" fill="#e0b860" opacity=".7"/><path d="M4 11 20 5v12z" fill="#e9cf9e"/><path d="M4 11l6-2.3v4.6z" fill="#3b2a20"/><path d="M160 5h6l10 6-10 6h-6z" fill="#b9585a"/></svg>
+      </div>
+    </div>
+  </div>
+</section>

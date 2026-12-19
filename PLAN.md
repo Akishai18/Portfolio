@@ -1,0 +1,144 @@
+# Lookout rebuild: plan
+
+Branch: `redesign_site`. Goal: rebuild akishai.com from the finished mockup in `handoff/` so it looks and behaves exactly like `handoff/reference/index.html`, but as a production codebase that meets the performance budget in `design.md §11`. Nothing here merges or deploys to production; Vercel branch previews are fine.
+
+This file is the working checklist. Boxes get ticked as work lands.
+
+---
+
+## 1. Stack decision
+
+Evaluated from scratch, not from what the old site used.
+
+| Option | Verdict |
+|---|---|
+| **Astro 6, static output, TypeScript, no UI framework** | **Chosen.** Astro is used only as a build-time HTML templater and a Vite bundler. Every word comes from `content.json` at build time, so the HTML ships complete (SEO, LCP, no-JS fallback) with zero framework runtime. Build-time data fetching (the GitHub commit arc) is a top-level `await` in frontmatter. The interactive layer is plain TypeScript modules, which is what the mockup already is. |
+| Vite + vanilla TS | Would mean hand-writing the JSON→HTML templating layer that Astro already provides. Same client code, worse DX. |
+| Next.js / React + shadcn | Wrong fit. The whole surface is imperative DOM, SVG, canvas and WebGL driven per frame; React's render model fights that and adds ~45 KB gz + hydration against a 150 KB landing budget. shadcn's Dialog/Command would be restyled beyond recognition (the panel is a paper sheet on an enamel frame; the palette is a glass box). Nothing here is a standard component. |
+| SvelteKit | Closest alternative. But framework routing is a mismatch (the pan needs both pages mounted at once, so routing is hand-rolled either way) and the reactive state is three booleans. Not worth the runtime. |
+
+Also removed from the old site: React, Tailwind, three.js, framer-motion. The new CSS is hand-authored custom properties, as in the mockup; Tailwind would add nothing to `clamp()`-heavy materials and masks.
+
+Package manager: pnpm (lockfile present; Vercel auto-detects). Node ≥ 22.12.
+
+## 2. Repository layout
+
+```
+portfolio/                      git root (this repo), branch redesign_site
+├── CLAUDE.md                   working rules (from the handoff, paths adapted)
+├── DESIGN.md                   the design system (handoff/design.md, verbatim + a path note)
+├── PRODUCT.md                  product truth for tooling, derived from the handoff
+├── PLAN.md                     this file
+├── README.md                   how to run, how to compare against the reference, env vars
+├── handoff/                    the package, committed as the source of truth
+│   ├── design.md  content.json  tokens.json  README.md
+│   ├── reference/index.html (+ extracted/, media/)   open directly in Chrome to compare
+│   └── screenshots/            43 targets
+├── astro.config.mjs  tsconfig.json  package.json  pnpm-lock.yaml  .env.example
+├── .github/workflows/rebuild.yml   nightly Vercel deploy-hook ping (refreshes the commit arc)
+├── scripts/fetch-contributions.mjs build-time GitHub data → src/data/contributions.json
+├── public/
+│   ├── media/                  the 17 images/videos (served at /media/...)
+│   ├── logos/uoft-crest-mask.png
+│   ├── favicon.svg  robots.txt  resume.pdf
+└── src/
+    ├── content/content.json    THE copy file. Wording changes happen here only.
+    ├── data/contributions.json generated at build; a committed fallback is kept
+    ├── layouts/Layout.astro    <head>: fonts, meta, theme-color, no-JS sky defaults
+    ├── pages/index.astro       composes the whole single-page app
+    ├── components/
+    │   ├── Header.astro  TimePanel.astro  Palette.astro  Dialogs.astro
+    │   ├── Scene.astro          sky canvas, stars canvas, orb svg, cloud strips, land mounts
+    │   ├── Landing.astro        hero: greeting, name, five lines with entity tooltips, link discs, arc labels
+    │   ├── PageAbout.astro  PageWork.astro  PageProjects.astro  PageMilestones.astro
+    │   ├── ProjectStories.astro <template>s the project panel clones
+    │   ├── Plate.astro + logos/ enamel employer plates
+    │   └── icons/               GitHub, LinkedIn, Mail, Résumé, X, External, Copy, Done, Mark
+    ├── styles/                  tokens, base, header, landing, pages, work, projects, about,
+    │                            milestones, dialogs, palette, scene, responsive
+    └── scripts/                 the client, plain TS modules (see §4)
+```
+
+## 3. Architecture: what changes from the mockup
+
+The mockup is correct in look and behaviour. It is slow for one reason: each land is a single `<svg>` whose depth layers are `<g>` elements, so the page pan and the pointer parallax repaint the entire scene every frame. The rebuild keeps the drawing code and changes the container.
+
+**Composited layers.** `src/scripts/scene/layers.ts` provides `createLand(id)`: a `<div class="land">` holding one `<svg class="layer" data-depth>` per depth, all sharing the land's viewBox and `preserveAspectRatio="xMidYMax slice"`. Gradients, clip paths and masks live in a shared `<defs>` (document-wide `url(#id)` works across inline SVGs). The pan writes `translate` and `opacity` on each layer `<svg>`; the depth effect writes `transform` on the same elements (the two compose, exactly as in the mockup). `will-change: transform` is added only while a land is moving (pan or depth spring) and removed when it settles, so idle lands hold no GPU textures. Hidden lands are `visibility:hidden`.
+
+**The "tilt".** The mockup's `<g class="tilt">` translateY (in scene units) becomes a pixel `transform: translateY()` on the land root. `land.ctm({ rest })` returns the scene→screen matrix with or without that offset, replacing the `svg.getScreenCTM()` / `tilt.getScreenCTM()` pair.
+
+**Animation discipline (design.md §11).** Infinite CSS animations on SVG pause via `IntersectionObserver` + `animation-play-state`; rAF loops (smoke, marks, canoe, birds) check the current page and back off to 300–400 ms polls when hidden; marks and smoke draw at 30 fps and rest during a slide; only the current project's video plays. These rules are already in the mockup and are kept.
+
+**Content.** Every string is read from `src/content/content.json` in Astro frontmatter. The landing's entity links are produced by a helper that wraps each `links[].label` in the line text. Alt text, tooltips, logbook rows and the panel copy all come from the JSON.
+
+**Commit arc.** `scripts/fetch-contributions.mjs` runs before `astro build`: GitHub GraphQL `contributionsCollection` when `GITHUB_TOKEN` is set; otherwise the public profile calendar HTML; otherwise the committed fallback. The result is inlined into the page as JSON (it is scene data, outside the JS budget). A nightly GitHub Action pings a Vercel deploy hook so the arc stays current.
+
+**No-JS / first paint.** `:root` carries the night palette; the scene has a CSS gradient under the WebGL canvas; the HTML is complete without JS.
+
+## 4. Client module map (ported from `handoff/reference/extracted/app.js`)
+
+| Module | From app.js | Notes |
+|---|---|---|
+| `state.ts` | the shared `let`s | one mutable `S` object: hour, palette, page, SW/SH, orb offsets, lands |
+| `color.ts` | 10–33 | OKLab/OKLCH mix, `mixEarth`, `capC`, contrast |
+| `sky/palette.ts` | 35–78 | stops/keys from `tokens.json`, `paletteAt`, phase names, moon, snow |
+| `sky/shader.ts` | 521–555 | WebGL sky with context-loss fallback |
+| `sky/stars.ts` | 557–639 | stars + commit arc canvas, tooltip, reveal, shooting stars |
+| `sky/orb.ts` | 668–684, 1625–1656 | arc, `fitOrb`, per-page parking, `moveOrb` |
+| `sky/time.ts` | 685–751, 719–751 | `applyTime`, live/cycle modes, tween, time panel |
+| `ink.ts` | 641–665, 1976–1989 | `inkSky`, `inkPage`, the greeting's orange |
+| `scene/util.ts` | 79–120, 471–484 | rng, noise, `el()`, `pine()`, `towerFar()` |
+| `scene/layers.ts` | new | `createLand`, composited layer host |
+| `scene/ridges.ts` | 85–519 | landing land: ridges, carved mountain, tower, bluff, plume, hawks/geese, clouds, `frame`, `fitHill`, `frameScene`, `drawBluff`, `mistTag` |
+| `scene/gorge.ts` `forest.ts` `meadow.ts` `cab.ts` | 1241–1623 | the four lands + their light functions, canoe |
+| `router.ts` | 1660–1748, 1991–1997 | `goPage` pan/crossfade, hash routing, focus, titles, first paint |
+| `depth.ts` | 1543–1567 | pointer parallax on layer elements |
+| `pages/work.ts` | 1760–1808 | index marking, `goWork`, drawers |
+| `pages/projects.ts` | 1809–1874 | lines, hanging, films, index, swings |
+| `pages/about.ts` | 1876–1969 | land dy, sign sizing/seating, posts, scroll follow |
+| `pages/milestones.ts` | 1971–1974 | window scroll follow, lit highlight |
+| `ui/drawers.ts` | 1781–1807 | WAAPI height drawer + glide scroll |
+| `ui/story.ts` | 973–987 | project panel dialog |
+| `ui/viewer.ts` | 990–1001 | polaroid viewer |
+| `ui/palette.ts` | 1153–1169 | ⌘K |
+| `ui/contact.ts` | 1716–1747 | contact menu |
+| `ui/copy.ts` | 1106–1108 | copy-to-clipboard + live region |
+| `ui/cursor.ts` | 1535–1541, 1003–1006 | SVG cursors |
+| `ui/scrollPastEnd.ts` | 1907–1930 | next-page pull |
+| `ui/marks.ts` | 877–966 | the three animated project marks |
+| `ui/posters.ts` | 1031–1079 | the three trail posters on the kiosk |
+| `ui/name.ts` | 1007–1029 | the name's letters answering the pointer |
+| `perf.ts` | 2007–2017 | pause off-screen animations; idle prefetch of lazy images |
+| `main.ts` | 1171–1221, 1999–2004 | boot order, relayout, fonts, load sequence |
+
+Dropped (design.md §12): `#descent` and everything only it used (trail path, contour terrain, signposts, forest strips, lake section, colophon, scene A/B option, placeholder prints).
+
+## 5. Verification protocol
+
+1. `pnpm dev`, then `impeccable shot "http://localhost:4321/?t=<hour>#/<page>" --viewport 1440x900,1288x685,390x844` for each page at `6.8`, `12.5`, `18.83`, `23`.
+2. Compare side by side with `handoff/screenshots/` and fix differences before moving on.
+3. Detail checks: Work drawer open, project panel, polaroid viewer, contact menu, ⌘K, landing tooltip, Also built, logbook.
+4. `pnpm build` must pass; check `dist/_astro/*.js` gzipped size for the landing bundle.
+5. No horizontal scroll at 1440, 1288, 1100, 900, 700, 560, 390.
+6. Keyboard pass: tab order, focus to `h1` on navigation, Escape closes dialogs/menu, reduced-motion crossfade.
+
+## 6. Phases
+
+- [ ] **0. Plan** (this file) and scaffold: new `package.json`, Astro config, folders, handoff committed, media in `public/`, content moved, CLAUDE/DESIGN/PRODUCT written, old site removed from the branch.
+- [ ] **1. Foundations:** tokens → CSS custom properties, base styles, fonts, Layout, the `S` state, colour maths, palette, layer host, util.
+- [ ] **2. Sky engine:** shader, stars + arc (with real data), time modes + panel, orb, ink. Landing renders with a correct sky at every `?t`.
+- [ ] **3. Landing scene:** ridges, mountain, tower, plume, birds, clouds, bluff, hill fitting; hero markup and entrance.
+- [ ] **4. Lands:** gorge, forest, meadow, cab on the layer host; pan + crossfade router; depth.
+- [ ] **5. Pages:** Work (index, drawers, plates) → Projects (prints, lines, marks, panel, Also built) → About (kiosk, polaroids, posters, planting) → Milestones (panes, signs, logbook).
+- [ ] **6. Global:** header/nav/contact, time button, ⌘K, cursor, scroll-past-end, copy, deep links from landing entities.
+- [ ] **7. Polish:** responsive at every breakpoint, a11y pass, performance rules, build size, Lighthouse-ish sanity.
+- [ ] **8. Data + ops:** contributions fetcher, nightly workflow, README, `.env.example`.
+
+## 7. Risks and judgement calls
+
+- **Compositing memory.** ~8 layers per land, two lands visible mid-pan, at 2× DPR. Mitigated by promoting layers only while moving and by hiding idle lands. If Safari struggles, the fallback is to merge the two farthest layers per land.
+- **Cross-SVG `<use>` and `url(#id)`.** Used for the lake reflection and gradients. Works in current Chrome/Firefox/Safari for same-document inline SVG; verified in step 4.
+- **Fonts.** Loaded from Google Fonts exactly as `tokens.json` lists (the mockup's choice). Self-hosting via Astro's Fonts API is a possible later win; not done now to avoid changing metrics mid-port.
+- **Résumé and X.** The handoff marks both `#`. The current live site links `/resume.pdf` (file kept from the old repo) and `https://x.com/Akishai_S`. Both are wired in and flagged for confirmation in the morning summary. One-line change in `content.json` to revert.
+- **Commit arc data.** Real numbers need either `GITHUB_TOKEN` in Vercel (preferred, GraphQL) or the public calendar scrape (no secret, less robust). The fetcher tries both and falls back to a seeded sample, labelled as such in the build log.
+- **Reference vs design.md disagreements** are resolved in the reference's favour and listed in the summary.

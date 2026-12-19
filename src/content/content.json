@@ -1,0 +1,811 @@
+{
+  "_about": "All copy and links on akishai.com, extracted from the finished reference (reference/index.html). Render every word from here. Items with \"todo\": true are placeholders still to be filled in. Résumé and X were wired to the live site’s /resume.pdf and https://x.com/Akishai_S on 2026-12-19 (pending Akishai’s confirmation).",
+  "site": {
+    "name": "Akishai",
+    "domain": "akishai.com",
+    "email": "akishais18@gmail.com",
+    "links": [
+      {
+        "label": "GitHub",
+        "href": "https://github.com/Akishai18",
+        "todo": false
+      },
+      {
+        "label": "LinkedIn",
+        "href": "https://linkedin.com/in/akishai",
+        "todo": false
+      },
+      {
+        "label": "Email",
+        "href": "mailto:akishais18@gmail.com",
+        "todo": false
+      },
+      {
+        "label": "Résumé",
+        "href": "/resume.pdf",
+        "todo": false
+      },
+      {
+        "label": "X",
+        "href": "https://x.com/Akishai_S",
+        "todo": false
+      }
+    ]
+  },
+  "landing": {
+    "greeting": "Hey, I’m",
+    "name": "Akishai",
+    "lines": [
+      {
+        "text": "Incoming Machine Learning / AI Engineer Intern at AMD",
+        "links": [
+          {
+            "label": "AMD",
+            "href": "#trail",
+            "tooltip_title": "AMD",
+            "tooltip_body": "Joining the ML/AI team to build AI infrastructure and reasoning systems for agentic developer tooling."
+          }
+        ]
+      },
+      {
+        "text": "Software Engineering @ UWaterloo, building across AI systems, quantitative finance and performance engineering",
+        "links": [
+          {
+            "label": "UWaterloo",
+            "href": "#about",
+            "tooltip_title": "University of Waterloo",
+            "tooltip_body": "Bachelor of Software Engineering, class of 2030."
+          }
+        ]
+      },
+      {
+        "text": "Previously shipped full-stack systems and production AI at Quantified Health and Nvestiv, and ML research @ Shoichet Lab",
+        "links": [
+          {
+            "label": "Quantified Health",
+            "href": "#trail",
+            "tooltip_title": "Quantified Health",
+            "tooltip_body": "Seed-stage healthtech. A fine-tuned Gemini agent that dispenses prescription refills, 90%+ accurate."
+          },
+          {
+            "label": "Nvestiv",
+            "href": "#trail",
+            "tooltip_title": "Nvestiv",
+            "tooltip_body": "Investment platform. RAG over 20,000+ investor profiles; cut request latency 40%."
+          },
+          {
+            "label": "Shoichet Lab",
+            "href": "#trail",
+            "tooltip_title": "Shoichet Lab",
+            "tooltip_body": "Drug delivery research at the University of Toronto. ML pipelines that predict drug release from hydrogels."
+          }
+        ]
+      },
+      {
+        "text": "Building SignalM to forecast market regime shifts",
+        "links": [
+          {
+            "label": "SignalM",
+            "href": "#ppd-signalm",
+            "tooltip_title": "SignalM",
+            "tooltip_body": "Market regime forecasting, live with 50+ users. 86% accurate on regime transitions across 500+ equities."
+          }
+        ]
+      },
+      {
+        "text": "Global finalist at IMC Prosperity, top 7% of 22,000+, and an International Finance Champion",
+        "links": [
+          {
+            "label": "IMC Prosperity",
+            "href": "#ms-imc",
+            "tooltip_title": "IMC Prosperity",
+            "tooltip_body": "Global algorithmic trading competition. Strategies backtested in Apollo, a tool I built for it."
+          },
+          {
+            "label": "International Finance Champion",
+            "href": "#ms-deca",
+            "tooltip_title": "DECA ICDC",
+            "tooltip_body": "First in the world in Financial Consulting, 2025, and second the year before."
+          }
+        ]
+      }
+    ],
+    "commits_widget": "GitHub contributions for the past year drawn as an arc of stars (one star per day, brighter = more commits), Jan to Dec, with a total and a Today marker"
+  },
+  "about": {
+    "title": "About",
+    "greeting": "Hey, I’m Akishai",
+    "bio": "Engineer and builder on a mission to push the boundaries of what's possible through technology. I started out competing in finance, all the way to a world title, but tech was always the pull, and hackathons are where it clicked. Since then I've worked at three startups, built my own products, published research, started a hardware community and kept competing globally. Most of all, I want to keep building and see where the adventure takes me next.",
+    "notes": [
+      {
+        "label": "Now",
+        "text": "Incoming ML & AI @ AMD, and Software Engineering @ UWaterloo"
+      },
+      {
+        "label": "Building",
+        "text": "SignalM"
+      },
+      {
+        "label": "Previously",
+        "text": "Board Member of the non-profit Career Chats, Head of Finance for JAMHacks, and founder of Nodaro, a hardware community"
+      },
+      {
+        "label": "Exploring",
+        "text": "Where LLMs add edge in trading"
+      }
+    ],
+    "say_hello": {
+      "heading": "Say hello",
+      "lead": "Got an idea, opportunity, or just want to say hi? Drop a message.",
+      "email": "akishais18@gmail.com",
+      "links": [
+        {
+          "label": "LinkedIn",
+          "href": "https://linkedin.com/in/akishai",
+          "todo": false
+        },
+        {
+          "label": "GitHub",
+          "href": "https://github.com/Akishai18",
+          "todo": false
+        },
+        {
+          "label": "Résumé",
+          "href": "/resume.pdf",
+          "todo": false
+        },
+        {
+          "label": "X",
+          "href": "https://x.com/Akishai_S",
+          "todo": false
+        }
+      ]
+    },
+    "sign": {
+      "title": "Trailhead",
+      "subtitle": "Elev. 1,540 m",
+      "sections": [
+        "Lately",
+        "Trails from here"
+      ]
+    },
+    "lately": [
+      {
+        "image": "media/lately-sf.webp",
+        "alt": "Looking out over the Golden Gate Bridge",
+        "handwritten_caption": "That’s me",
+        "caption_when_opened": "Me, looking out over the Golden Gate"
+      },
+      {
+        "image": "media/lately-htn.webp",
+        "alt": "With two friends at the Hack the North backdrop",
+        "handwritten_caption": "Hack the North",
+        "caption_when_opened": "Building Squawk at Hack the North"
+      },
+      {
+        "image": "media/lately-yc.webp",
+        "alt": "With a friend in front of the giant Y Combinator sign",
+        "handwritten_caption": "YC",
+        "caption_when_opened": "Y Combinator Startup School"
+      },
+      {
+        "image": "media/lately-adobe.webp",
+        "alt": "Standing beside the Adobe logo at an Adobe office",
+        "handwritten_caption": "Adobe",
+        "caption_when_opened": "At Adobe, as a Student Insider"
+      },
+      {
+        "image": "media/lately-yb.webp",
+        "alt": "A walkway through Yerba Buena Gardens toward the San Francisco skyline",
+        "handwritten_caption": "Yerba Buena",
+        "caption_when_opened": "Yerba Buena Gardens"
+      }
+    ],
+    "trails_posters": [
+      {
+        "page": "work",
+        "label": "Work: AMD, three startups, U of T, 5 stops",
+        "what": "AMD, three startups and U of T",
+        "stops": "5 stops"
+      },
+      {
+        "page": "projects",
+        "label": "Projects: Squawk, SignalM, Apollo, 4 stops",
+        "what": "Squawk, SignalM, Apollo and more",
+        "stops": "4 stops"
+      },
+      {
+        "page": "milestones",
+        "label": "Milestones: Awards and research, 5 stops",
+        "what": "Awards, scholarships and research",
+        "stops": "5 stops"
+      }
+    ]
+  },
+  "work": {
+    "title": "Work",
+    "index": [
+      {
+        "org": "AMD",
+        "year": "Next"
+      },
+      {
+        "org": "Quantified Health",
+        "year": "2026"
+      },
+      {
+        "org": "Nvestiv",
+        "year": "2025"
+      },
+      {
+        "org": "North P&D",
+        "year": "2025"
+      },
+      {
+        "org": "Shoichet Lab",
+        "year": "2024"
+      }
+    ],
+    "roles": [
+      {
+        "id": "amd",
+        "org": "AMD",
+        "role": "Machine Learning / AI Engineer Intern",
+        "meta": [
+          "Incoming, Winter 2027",
+          "Toronto"
+        ],
+        "brand_color": "#000000",
+        "summary": "Joining AMD's ML/AI team in Winter 2027 to build AI infrastructure and reasoning systems for agentic developer tooling.",
+        "lede": null,
+        "bullets": [],
+        "tags": []
+      },
+      {
+        "id": "qh",
+        "org": "Quantified Health",
+        "role": "Software Engineer Intern",
+        "meta": [
+          "Apr 2026 to Aug 2026",
+          "Toronto",
+          "Seed-stage healthtech"
+        ],
+        "brand_color": "#4937ed",
+        "summary": "Joined as the third engineer at a seed-stage health tech startup, with ownership over the company's AI systems from design through production. Scoped the problems directly with the founders and clinic staff, chose the model and infrastructure approach for each, built the evaluation sets used to decide when a system was safe to run on live patient data, and shipped and operated every system that followed.",
+        "lede": null,
+        "bullets": [
+          "Fine-tuned a Gemini agent via LoRA on Vertex AI to extract RX dosing, compute supply windows, and auto-dispense refills, building the evaluation harness and base-model baseline that took it to 90%+ accuracy on a 1,000+ case holdout.",
+          "Built a task-resolution service with TypeScript, GraphQL, and GCP Cloud Run, pairing LLM extraction with deterministic verification and tuning auto-close thresholds on a 300-task labelled set to sweep 500+ daily tasks and auto-close 45%, cutting manual review by 10+ hours weekly.",
+          "Built an EMR-integrated OCR pipeline with Gemini and Tesseract that routes documents by calibrated confidence thresholds, automating triage against an 89-case eval set and cutting processing time 80%+.",
+          "Migrated 8,000+ patient records between EMR systems through a staging schema with reconciliation rules and idempotent upserts, validating every record in a shadow-table dry run before cutover."
+        ],
+        "tags": [
+          "TypeScript",
+          "Python",
+          "GCP",
+          "GraphQL",
+          "Next.js"
+        ]
+      },
+      {
+        "id": "nvestiv",
+        "org": "Nvestiv",
+        "role": "Software Engineer Intern",
+        "meta": [
+          "Feb 2025 to Jun 2025",
+          "Toronto",
+          "Fintech startup"
+        ],
+        "brand_color": "#0f0831",
+        "summary": "Joined as the first intern hire and worked on Iris, the multi-agent AI layer inside Nvestiv's investment-management platform for family offices and investment firms, owning the retrieval, execution, and request paths around the models.",
+        "lede": "Iris agents handled contact discovery, investment research, and deal workflows. My pieces of the stack were the retrieval tool the research agent called, the Elixir execution layer that ran agent workflows and pulled market data, and the request paths that made the product responsive.",
+        "bullets": [
+          "Built semantic search over 20,000+ investor profiles with Weaviate and Gemini, embedding one vector per profile with structured pre-filtering for hard constraints, and exposed it as an MCP tool so Iris agents could call it; measured a 30% relevance gain over the structured-query baseline on a fixed set of representative queries plus user testing.",
+          "Boosted agent throughput 25% in the Elixir execution layer by profiling workflow stages, replacing repeated scans with keyed lookup maps, deduplicating symbol fetches, and bounding concurrency on external calls so added parallelism did not trip rate limits.",
+          "Integrated real-time market data APIs into agent workflows with normalization for symbols, currencies, and timestamps, keeping stale or missing prices from being presented as current.",
+          "Cut end-to-end request latency 40% on the analytics platform by tracing requests across Next.js and Elixir, then batching API calls and eliminating redundant fetches on the slow paths, verified on the same workload before and after."
+        ],
+        "tags": [
+          "Elixir",
+          "Next.js",
+          "RAG",
+          "MCP",
+          "Vector Databases"
+        ]
+      },
+      {
+        "id": "north",
+        "org": "North P&D",
+        "role": "Software Engineer Intern",
+        "meta": [
+          "Jun 2025 to Aug 2025",
+          "Toronto",
+          "Engineering consultancy"
+        ],
+        "brand_color": "#698afd",
+        "summary": "Shipped production systems for a small engineering consultancy across several client engagements, leading builds end to end from scoping requirements with the client through architecture, implementation, and deployment, and owning the systems once they were live.",
+        "lede": null,
+        "bullets": [
+          "Built a Laravel/PHP + Vue.js marketplace for 5,000+ users on MySQL, with atomic inventory reservation under row locks so concurrent buyers could not double-book the same listing, and Stripe webhooks as the source of truth for payment state so orders and charges could never disagree.",
+          "Cut order-processing time 30% by replacing manual matching with a preference-based matcher and pushing live order status to buyers and sellers over Reverb WebSockets instead of polling.",
+          "Deployed a custom Moodle LMS and cut server response time 40% by profiling under load, tuning PHP-FPM worker counts to the box, and adding composite indexes to the slow queries the profiler surfaced."
+        ],
+        "tags": [
+          "PHP",
+          "Vue.js",
+          "MySQL",
+          "Linux",
+          "Node.js"
+        ]
+      },
+      {
+        "id": "shoichet",
+        "org": "Shoichet Lab",
+        "role": "Machine Learning Research Assistant",
+        "meta": [
+          "Feb 2024 to Mar 2024",
+          "University of Toronto",
+          "Drug delivery research"
+        ],
+        "brand_color": "#002f65",
+        "summary": "Worked alongside an MIT postdoctoral researcher on machine learning for drug delivery, building models on the lab's experimental data to guide which formulations were tested next.",
+        "lede": "The work was on hydrogel formulations for controlled drug delivery in an ophthalmic application. Each new formulation cost days of lab time to test, so the goal was to use prior experimental data to screen candidates before they reached the bench.",
+        "bullets": [
+          "Built Scikit-Learn classification pipelines to screen hydrogel formulations for promising drug-release behaviour, working with researchers to select formulation inputs available before testing (composition, concentration, pH, drug solubility) and excluding measured outcomes so the model could not lean on information it would not have for a new candidate.",
+          "Compared a regularized logistic regression baseline against a random forest, evaluating on held-out formulations rather than held-out measurements so repeated readings of the same formulation could not inflate the score; reached 85%+ agreement with experimental outcomes across 20+ formulations.",
+          "Ran controlled release studies on the bench to characterize loading and release, and improved drug-loading efficiency 20% by iterating on formulation composition."
+        ],
+        "tags": [
+          "Python",
+          "Scikit-Learn",
+          "pandas",
+          "NumPy",
+          "Excel"
+        ]
+      }
+    ]
+  },
+  "projects": {
+    "title": "Projects",
+    "main": [
+      {
+        "id": "squawk",
+        "title": "Squawk",
+        "subtitle": "A copilot for air traffic control",
+        "summary": "Won Hack the North 2026 with Squawk, an AI copilot for air traffic controllers. It listens to both sides of the radio, catches when a pilot reads an instruction back wrong, and checks on radar that the plane does what it said. I fine-tuned Whisper on a Baseten H100 with 21,000+ real tower clips, served it at 0.3 s, and built a planner that replans 50+ aircraft in under 200 ms.",
+        "figures": [
+          {
+            "value": "1st",
+            "caption": "Hack the North 2026"
+          },
+          {
+            "value": "0.16",
+            "caption": "word error rate, down from 0.71"
+          },
+          {
+            "value": "1,016 → 1",
+            "caption": "losses of separation over 826 simulated flight hours"
+          }
+        ],
+        "tags": [
+          "PyTorch",
+          "Whisper",
+          "Baseten",
+          "CTranslate2",
+          "FastAPI",
+          "Next.js"
+        ],
+        "links": [
+          {
+            "label": "GitHub",
+            "href": "https://github.com/draggle/squawk"
+          },
+          {
+            "label": "Live site",
+            "href": "https://www.squawk.fit"
+          }
+        ],
+        "print_caption": "Squawk",
+        "media": {
+          "poster": null,
+          "video": "media/squawk.mp4"
+        },
+        "panel": {
+          "tagline": "A copilot for air traffic control.",
+          "what_i_built_intro": "Owned the speech side end to end, taking Whisper from unusable on real ATC audio to a 0.16 word error rate served at 0.3 s, and brought the planner from seconds per replan to under 200 ms at 50+ aircraft. The rule that shaped both was that the model handles the noisy parts, speech and intent, and anything that has to be right is deterministic code, with evaluation between the two.",
+          "what_i_built": [
+            "Fine-tuned Whisper on 21,000+ real ATC clips plus our own simulator audio on a Baseten H100, taking word error rate from 0.71 to 0.16 on 1,000 held-out real clips.",
+            "Exported the model to CTranslate2 and served it quantized on a T4 at 0.3 s, benchmarking beam widths 1/3/5 at 0.3/0.8/1.7 s and keeping the model warm to avoid a 16 s cold start, with a local Whisper fallback when the endpoint was unreachable.",
+            "Built the readback resolver as a bounded tool loop, at most four calls ending in alert, dismiss, or uncertain, so the agent could never run unbounded on a safety decision.",
+            "Built a deterministic multi-agent path planner using prioritized planning with 4D conflict detection and local repair, treating the sector as one problem and replanning only the affected aircraft.",
+            "Cut planner latency from seconds to under 200 ms at 50+ aircraft by replacing the pairwise conflict check with a spatial-temporal index, planning aircraft by urgency against committed paths, and giving the search a hard time budget.",
+            "Verified planner safety with a vectorized Monte Carlo simulation at 440k futures/s, one loss of separation in 826 flight hours against 1,016 on fixed routes, and 121 of 121 readback errors caught in the dense scenario."
+          ],
+          "built_with": [
+            "PyTorch",
+            "Whisper",
+            "Baseten",
+            "CTranslate2",
+            "FastAPI",
+            "Next.js"
+          ]
+        }
+      },
+      {
+        "id": "signalm",
+        "title": "SignalM",
+        "subtitle": "Market regime forecasting",
+        "summary": "Built SignalM, a market regime forecasting platform, live with users. It forecasts regime shifts across 500+ equities at 86% out-of-sample accuracy and lets users rebalance portfolios against those forecasts on their own data. The models are HMMs and XGBoost over a PCA and clustering feature pipeline, with the hot paths rewritten in C++ to bring inference under a second.",
+        "figures": [
+          {
+            "value": "86%",
+            "caption": "out-of-sample accuracy on regime forecasts"
+          },
+          {
+            "value": "500+",
+            "caption": "equities forecast across 1, 7, and 30-day horizons"
+          },
+          {
+            "value": "60%",
+            "caption": "lower inference latency after rewriting hot paths in C++"
+          }
+        ],
+        "tags": [
+          "Python",
+          "C++",
+          "Scikit-Learn",
+          "TensorFlow",
+          "HMMs",
+          "Redis"
+        ],
+        "links": [
+          {
+            "label": "GitHub",
+            "href": "https://github.com/Akishai18/SignalM"
+          },
+          {
+            "label": "Live site",
+            "href": "http://signalm.ca/preview/sm2026"
+          }
+        ],
+        "print_caption": "SignalM",
+        "media": {
+          "poster": null,
+          "video": "media/signalm.mp4"
+        },
+        "panel": {
+          "tagline": "Forecasts market regime shifts from an investor's own data.",
+          "what_i_built_intro": "Started as a research project on whether market regimes could be identified and forecast from a small set of structural features, then became a full platform. The modelling choices were made to be defensible, held-out evaluation is strictly chronological, every forecaster is compared against a persistence baseline because regimes are sticky enough that raw accuracy misleads, and the main HMM was rebuilt after its first fit collapsed to a single state.",
+          "what_i_built": [
+            "Engineered six standardized features from volatility, cross-asset correlation, and PCA-derived market structure, then clustered trading days with K-Means (K=4, chosen on separation, persistence, and alignment with known events) to produce the regime labels.",
+            "Built a first-order Markov chain as the persistence baseline (99.3% at 1 day) to show that accuracy alone is a misleading metric when regimes switch only 15 times in 3,264 days, and evaluated every model against it.",
+            "Trained a Gaussian HMM in hmmlearn as the main forecaster, and fixed a degenerate first fit where one wide state absorbed nearly every day by initializing means from the K-Means centroids, initializing transitions from counted label transitions, and moving to diagonal covariance, bringing all four regimes back with calibrated boundary probabilities.",
+            "Compared Markov, HMM, random forest, and XGBoost forecasters across 1, 7, and 30-day horizons on 500+ equities, reaching 86% out-of-sample accuracy with probabilities usable for position sizing rather than hard labels.",
+            "Built the FastAPI backend and React dashboard with two paths, precomputed public-market analytics served from a Redis cache and a background-job path for analysis of user-uploaded datasets, so heavy uploads never starve interactive requests.",
+            "Profiled the inference pipeline and rewrote the two hot loops in C++ via pybind11, cutting latency 60% to sub-second.",
+            "Added portfolio rebalancing on top of the forecasts so users can test hypothetical allocations against predicted regimes on their own data."
+          ],
+          "built_with": [
+            "Python",
+            "C++",
+            "Scikit-Learn",
+            "TensorFlow",
+            "XGBoost",
+            "NumPy",
+            "TypeScript",
+            "HMMs",
+            "Redis",
+            "FastAPI"
+          ]
+        }
+      },
+      {
+        "id": "apollo",
+        "title": "Apollo",
+        "subtitle": "Strategy testing for traders",
+        "summary": "Built Apollo, a platform that turns a trading idea written in plain English into a validated strategy. Most backtesters make a nice equity curve easy to believe, so Apollo takes the usual shortcuts away: an LLM writes the strategy, the code is checked and repaired before it runs in a sandbox where lookahead is impossible by construction, and a walk-forward gate rejects anything whose edge collapses out of sample.",
+        "figures": [
+          {
+            "value": "100+",
+            "caption": "strategies generated and validated"
+          },
+          {
+            "value": "10M+",
+            "caption": "point-in-time records in the Delta Lakehouse"
+          },
+          {
+            "value": "123",
+            "caption": "tests with property-based checks and a CI gate on every push"
+          }
+        ],
+        "tags": [
+          "Python",
+          "FastAPI",
+          "Databricks",
+          "Delta Lake",
+          "MLflow",
+          "Next.js"
+        ],
+        "links": [
+          {
+            "label": "GitHub",
+            "href": "https://github.com/Akishai18/Apollo"
+          },
+          {
+            "label": "Live site",
+            "href": "https://apollo-bay.vercel.app/"
+          }
+        ],
+        "print_caption": "Apollo",
+        "media": {
+          "poster": "media/apollo.webp",
+          "video": null
+        },
+        "panel": {
+          "tagline": "Turns a plain-language strategy idea into a tested trading algorithm.",
+          "what_i_built_intro": "Apollo came out of the IMC Prosperity competition, where testing a strategy properly meant stitching together a pile of disconnected tools and a lot of judgement about whether a result was real. The natural-language input is the demo, the validation layer is the product. Once a model is writing the experiment code you have to treat that code as untrusted, so every guarantee Apollo makes is enforced by the system rather than checked by a reviewer.",
+          "what_i_built": [
+            "Built the generator as a tiered set of LLM providers behind one seam with Gemini and Claude backends, a prompt-cached contract describing the Strategy interface, and an offline mock, so the rest of the pipeline is testable without a model call.",
+            "Generated code is parsed and statically validated against the contract before it ever executes, with a bounded repair pass that feeds failures back to the model a fixed number of times, and prompt numbers become sweepable parameters instead of hardcoded constants.",
+            "Strategies run in a separate Python process locked down with setrlimit, with a Docker executor as the production wall, so generated code cannot touch the host or exceed its resource budget.",
+            "Made lookahead impossible by construction. A strategy only ever receives a MarketView, a physical slice of the dataset ending at the current bar, with no method that can reach past it, and Hypothesis property tests search over dataset lengths and timesteps to assert nothing a view exposes is later than t.",
+            "Built the walk-forward overfit gate, which sweeps the parameter grid on each training window, picks the best parameters there, evaluates those same parameters on a held-out window the selection never saw, and rejects strategies whose out-of-sample edge collapses, with a legible one-line reason and per-window evidence.",
+            "Built the Databricks Delta Lakehouse data layer with a Delta Live Tables pipeline ingesting 10M+ point-in-time records, and logged every validation to MLflow with parameters, metrics, code, and data version so any backtest can be reproduced exactly.",
+            "Shipped it as a uv workspace with each layer as its own package so boundaries are enforced by dependencies, 123 tests across engine, adapters, gate, sandbox, API, and generator, pyright strict, and a GitHub Actions CI gate on every push."
+          ],
+          "built_with": [
+            "Python",
+            "FastAPI",
+            "Databricks",
+            "Delta Lake",
+            "MLflow",
+            "Next.js"
+          ]
+        }
+      }
+    ],
+    "also_built": {
+      "title": "Also built",
+      "layout": "rows of 3, 3, then 1 centred",
+      "items": [
+        {
+          "name": "NutriScan",
+          "description": "Computer vision-powered food recognition app, built in 36 hours at Hack the 6ix, using OpenCV, Flask, vector databases, and RAG to deliver real-time nutritional insights at 92% recognition accuracy, with semantic search and a React/Tailwind frontend.",
+          "image": "media/also-nutriscan.webp",
+          "github": "https://github.com/Akishai18/NutriScan"
+        },
+        {
+          "name": "Home Price Predictor",
+          "description": "Random Forest model in Scikit-learn, Pandas, and NumPy forecasting GTA home prices, served via a Flask backend with a React frontend for interactive real estate insights.",
+          "image": "media/also-homepricepre.webp",
+          "github": "https://github.com/Akishai18/Home-Price-Prediction-App"
+        },
+        {
+          "name": "Pineapple Pathways",
+          "description": "Flask + React + Cohere ReRank + OpenAI integration delivering scholarship matching, AI-powered essay feedback, tuition prediction, and admissions statistics through a unified, data-driven interface.",
+          "image": "media/also-pineapplepat.webp",
+          "github": "https://github.com/Akishai18/Pineapple-Pathways"
+        },
+        {
+          "name": "PosePerfect",
+          "description": "Real-time fitness coaching app using OpenCV pose estimation in the browser to track body landmarks and joint angles, then applying generative AI to turn pose data and screenshots into actionable form feedback.",
+          "image": "media/also-poseperfect.webp",
+          "github": "https://github.com/Akishai18"
+        },
+        {
+          "name": "Heart Disease Predictor",
+          "description": "Scikit-learn model predicting heart disease risk via data preprocessing, feature engineering, and tuning — delivering accurate, data-driven health insights.",
+          "image": "media/also-heartdisease.webp",
+          "github": "https://github.com/Akishai18/Heart-Disease-Prediction-Project"
+        },
+        {
+          "name": "Career Bot",
+          "description": "AI-driven resume and cover-letter optimization, personalized interview prep, and tailored career guidance — built to help early-career professionals excel in their journey.",
+          "image": "media/also-careerbot.webp",
+          "github": "https://github.com/Akishai18/Career-Bot"
+        },
+        {
+          "name": "Tetris Reloaded",
+          "description": "A modern twist on the classic — fresh designs and new power-ups elevating a reimagined version of the retro game.",
+          "image": "media/also-tetrisreload.webp",
+          "github": "https://github.com/Akishai18/Tetris-Reloaded"
+        }
+      ]
+    }
+  },
+  "milestones": {
+    "title": "Milestones",
+    "windows": [
+      {
+        "id": "deca",
+        "big": "1st",
+        "under_big": "in the world",
+        "title": "International champion, Financial Consulting",
+        "note": "Won first place against thousands of competitors from around the world by presenting a venture capital portfolio strategy and a custom forecasting tool to a student athlete. Took second in the world the year before.",
+        "sign": "DECA ICDC",
+        "sign_year": "2025",
+        "sign_color": "#0b5cad"
+      },
+      {
+        "id": "imc",
+        "big": "Top 7%",
+        "under_big": "of 22,000+",
+        "title": "IMC Prosperity, global finalist",
+        "note": "Finalist in IMC's global algorithmic trading competition, top 7% of 22,000+, building Python trading algorithms that competed head to head on a simulated exchange.",
+        "sign": "IMC Trading",
+        "sign_year": "2025",
+        "sign_color": "#14806e"
+      },
+      {
+        "id": "htn",
+        "big": "Won",
+        "under_big": "Canada's biggest hackathon",
+        "title": "Hack the North, with Squawk",
+        "note": "Built Squawk, an AI copilot for air traffic controllers, in 36 hours. It catches pilots reading instructions back wrong and checks on radar that each plane does what it said.",
+        "sign": "Hack the North",
+        "sign_year": "2026",
+        "sign_color": "#2f3a8f"
+      },
+      {
+        "id": "schulich",
+        "big": "$220K+",
+        "under_big": "scholarship offers",
+        "title": "Schulich Leader, and several others",
+        "note": "Admission and merit awards from universities and foundations, notably the $120K Schulich Leader Scholarship, Canada's most prestigious undergraduate STEM scholarship.",
+        "sign": "Schulich and others",
+        "sign_year": "2025",
+        "sign_color": "#d9a21b"
+      }
+    ],
+    "logbook": [
+      {
+        "section": "Competitions",
+        "entries": [
+          {
+            "title": "International champion, Financial Consulting",
+            "detail": "DECA ICDC, 2025",
+            "value": "1st in the world"
+          },
+          {
+            "title": "IMC Prosperity, global finalist",
+            "detail": "Of 22,000+, 2025",
+            "value": "Top 7%"
+          },
+          {
+            "title": "Hack the North",
+            "detail": "Squawk, an AI copilot for air traffic controllers, 2026",
+            "value": "Won"
+          },
+          {
+            "title": "International runner-up, Financial Consulting",
+            "detail": "DECA ICDC, 2024",
+            "value": "2nd"
+          },
+          {
+            "title": "CME Group University Trading Challenge",
+            "detail": "In Canada, and the highest-ranked University of Waterloo team",
+            "value": "Top 5"
+          },
+          {
+            "title": "Top 10 international finalist, Financial Consulting",
+            "detail": "DECA ICDC",
+            "value": "Top 10 ×2"
+          },
+          {
+            "title": "Provincial champion, Financial Consulting",
+            "detail": "DECA Ontario, back to back",
+            "value": "1st ×2"
+          },
+          {
+            "title": "Top 10 provincial finalist, Financial Consulting",
+            "detail": "DECA Ontario",
+            "value": "Top 10 ×2"
+          },
+          {
+            "title": "Euclid Math Contest, school champion",
+            "detail": "CEMC, University of Waterloo, 2025",
+            "value": "1st"
+          }
+        ]
+      },
+      {
+        "section": "Scholarships and honours",
+        "entries": [
+          {
+            "title": "Schulich Leader Scholarship",
+            "detail": "Canada's most prestigious undergraduate STEM scholarship, 2025",
+            "value": "$120K"
+          },
+          {
+            "title": "Scholarship offers in total",
+            "detail": "Admission and merit awards from universities and foundations, 2025",
+            "value": "$220K+"
+          },
+          {
+            "title": "Engineering Society Leadership Excellence Award",
+            "detail": "University of Waterloo",
+            "value": "$1,000"
+          },
+          {
+            "title": "Top Ontario Scholar",
+            "detail": "Ontario Ministry of Education",
+            "value": "99% avg"
+          },
+          {
+            "title": "Karla Bailey Trustee Award",
+            "detail": "Peel District School Board, for academic excellence and community contribution",
+            "value": null
+          }
+        ]
+      },
+      {
+        "section": "Programs and research",
+        "entries": [
+          {
+            "title": "Adobe Student Insider",
+            "detail": "Picked out of over 8,000 applicants, now working on the Created with Students project, 2026",
+            "value": "1 of 30"
+          },
+          {
+            "title": "Published paper on P vs NP",
+            "detail": "The STEM Spectrum, 2024",
+            "value": "15K+ readers"
+          },
+          {
+            "title": "Published math article on the Continuum Hypothesis",
+            "detail": "Oxford Math Writing Contest, 2024",
+            "value": null
+          },
+          {
+            "title": "Y Combinator Startup School",
+            "detail": "Accepted to a small cohort of technical builders, 2026",
+            "value": "About 2%"
+          },
+          {
+            "title": "Quantum School for Young Students",
+            "detail": "Selective research program with the Institute for Quantum Computing, University of Waterloo",
+            "value": null
+          }
+        ]
+      }
+    ]
+  },
+  "command_palette": [
+    "Go to About",
+    "Go to Work",
+    "Go to Projects",
+    "Go to Milestones",
+    "Say hello",
+    "Copy email address",
+    "Switch to real time",
+    "Switch to day cycle",
+    "Jump to sunrise",
+    "Jump to noon",
+    "Jump to afternoon",
+    "Jump to golden hour",
+    "Jump to midnight",
+    "Back to now"
+  ],
+  "contact_menu": [
+    {
+      "label": "LinkedIn linkedin.com/in/akishai",
+      "href": "https://linkedin.com/in/akishai"
+    },
+    {
+      "label": "GitHub github.com/Akishai18",
+      "href": "https://github.com/Akishai18"
+    },
+    {
+      "label": "Résumé PDF",
+      "href": "/resume.pdf"
+    },
+    {
+      "label": "X x.com",
+      "href": "https://x.com/Akishai_S"
+    },
+    {
+      "label": "Email akishais18@gmail.com",
+      "href": "mailto:akishais18@gmail.com"
+    }
+  ]
+}

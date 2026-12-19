@@ -1,0 +1,72 @@
+/* hero */
+.hero{position:relative;height:100svh;min-height:560px;overflow:hidden;isolation:isolate}
+/* the scene box may run below the hero on wide, short screens (see frameScene); this fade keeps the hero's lower edge on the ground colour */
+.hero::after{content:"";position:absolute;inset:auto 0 0 0;height:10%;background:linear-gradient(to top,var(--ground),transparent);pointer-events:none;z-index:0}
+.scene,.scene>*{position:absolute;inset:0;width:100%;height:100%}
+.scene{z-index:-1}
+/* the same sky in plain CSS, under the canvas: if the graphics card drops the shader (sleep, a GPU reset, WebGL blocked), this is what shows, and it still follows the clock */
+.scene{background:linear-gradient(to top,var(--sky-horizon) 0%,var(--sky-horizon) 30%,color-mix(in oklab,var(--sky-horizon),var(--sky-mid)) 44%,var(--sky-mid) 57%,color-mix(in oklab,var(--sky-mid),var(--sky-zenith)) 75%,var(--sky-zenith) 95%)}
+#stars{pointer-events:none}
+.scene::after{content:"";position:absolute;inset:auto 0 0 0;height:14%;background:linear-gradient(to top,var(--ground),transparent);pointer-events:none}
+.cursor-light{position:absolute;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--orb) 12%,transparent),transparent);pointer-events:none;opacity:0;transition:opacity var(--dur-3);mix-blend-mode:screen;inset:auto}
+.hero:hover .cursor-light{opacity:1}
+
+/* ── the composited layer host: a land is a <div class="land"> holding one <svg class="layer" data-depth> per depth. The page pan
+   writes `translate` on each layer and the depth effect writes `transform` on the same elements; the "tilt" (how far the land is let
+   down for the words) is a px translateY on the root. JS sets transition:none on the root while a page scrolls ── */
+.land{position:absolute;inset:0;width:100%;height:100%;transition:transform .9s var(--ease-out)}
+.land>.layer{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:hidden}
+.land>.land-defs{position:absolute;width:0;height:0;overflow:hidden}
+.land.moving>.layer{will-change:transform}
+
+.smoke circle{fill:color-mix(in oklab,var(--cloud) 82%,var(--sky-horizon));opacity:0;transform-box:fill-box;transform-origin:center;animation:smoke 8.8s linear infinite}
+/* puffs overlap into one wisp: it rises straight, then leans with the wind */
+@keyframes smoke{0%{transform:translate(0,0) scale(.5);opacity:0}10%{opacity:.5}35%{transform:translate(3px,-26px) scale(1.15)}60%{opacity:.36}100%{transform:translate(38px,-66px) scale(2.4);opacity:0}}
+@media (prefers-reduced-motion:reduce){.smoke circle:nth-child(-n+2){opacity:.32}.smoke circle:first-child{transform:translate(6px,-12px) scale(1.1)}.smoke circle:nth-child(2){transform:translate(16px,-30px) scale(1.6);opacity:.2}}
+
+/* load */
+#ridges .layer,#orbsvg .layer,.scene .far,.scene .near{transition:transform 1100ms var(--ease-out),opacity 900ms var(--ease-out)}
+.loading #ridges .layer,.loading #orbsvg .layer,.loading .scene .far,.loading .scene .near{transform:translateY(60px);opacity:0}
+.settled #ridges .layer,.settled #orbsvg .layer,.settled .scene .far,.settled .scene .near{transition:none}
+/* clouds: two strips carried left to right by the same wind as the smoke. The far strip is hazier and slower, the near one
+   brighter and quicker, so they part and pass like layers. Each strip holds two identical periods side by side; it slides
+   one period and repeats, so the loop never shows a seam. */
+.scene .far,.scene .near{overflow:hidden;transition-delay:80ms}
+/* clouds thin to mist as they pass behind the tagline, so the line stays readable at any hour */
+.scene .far,.scene .near{-webkit-mask-image:radial-gradient(var(--mrx,1px) var(--mry,1px) at var(--mx,-99px) var(--my,-99px),rgba(0,0,0,.08) 68%,#000 100%);mask-image:radial-gradient(var(--mrx,1px) var(--mry,1px) at var(--mx,-99px) var(--my,-99px),rgba(0,0,0,.08) 68%,#000 100%)}
+.scene .near{opacity:var(--cloud-opacity,.94);transition-delay:120ms}
+/* the distant plume sways with the wind; its foot glows after dark */
+#ridges .plume .fireglow{opacity:calc(var(--night,0) * .95);transition:opacity 1s;transform-box:fill-box;transform-origin:50% 80%;animation:fire-flicker 2.6s ease-in-out infinite alternate}
+@keyframes fire-flicker{0%{transform:scale(1)}30%{transform:scale(1.06,1.14)}55%{transform:scale(.97,.94)}80%{transform:scale(1.04,1.08)}100%{transform:scale(1,1.02)}}
+@media (prefers-reduced-motion:reduce){#ridges .plume .fireglow{animation:none}}
+.loading .scene .near{opacity:0}
+#farclouds,#nearclouds{position:absolute;left:0;top:0;width:200%;height:20%;will-change:transform;animation:cloudDrift linear infinite}
+#farclouds{animation-duration:230s}#nearclouds{animation-duration:160s;animation-delay:-60s}
+@keyframes cloudDrift{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+body:not(.lamp-on) .lampwin,body:not(.lamp-on) #lampglow{opacity:0}
+.lamp-on .lampwin{animation:lampOn 900ms steps(1,end) both}
+.lamp-on #lampglow{animation:fadeIn 1400ms var(--ease-out) both}
+@keyframes lampOn{0%{opacity:0}18%{opacity:1}30%{opacity:.2}44%{opacity:1}56%{opacity:.55}70%,100%{opacity:1}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+html[data-page]:not([data-page=home]) #ridges *{animation-play-state:paused}
+.zz{animation-play-state:paused!important}
+
+/* the two views: only the current page's land is drawn; while moving, both are */
+#gorge,#forest{visibility:hidden}
+#gorge .layer,#forest .layer{transition:transform 1100ms var(--ease-out),opacity 900ms var(--ease-out)}
+.loading #gorge .layer,.loading #forest .layer{transform:translateY(60px);opacity:0}
+.settled #gorge .layer,.settled #forest .layer{transition:none}
+
+/* the clouds sink toward the horizon away from home, out from behind the words */
+html.tabs .settled .scene .far,html.tabs .settled .scene .near{transition:translate 1.3s cubic-bezier(.55,.02,.22,1)}
+html[data-page]:not([data-page=home]) .scene .near{translate:0 calc(21vh + var(--land-dy,0px))}html[data-page]:not([data-page=home]) .scene .far{translate:0 calc(17vh + var(--land-dy,0px))}
+.scene .far,.scene .near{transition:opacity .6s}
+/* under the trees there's no low horizon to see clouds on */
+html[data-page=projects] .scene .near,html[data-page=projects] .scene .far{opacity:0}
+@media (max-width:900px){html[data-page]:not([data-page=home]) .scene .near,html[data-page]:not([data-page=home]) .scene .far{opacity:0}}
+/* every page but home has the whole screen for its view, at any width */
+html.tabs[data-page]:not([data-page=home]) .hero{height:100svh;min-height:0}
+html.tabs[data-page]:not([data-page=home]) .scene{height:100%;inset:0}
+/* away from home the long page under the landing is out of sight and out of reach */
+html.tabs[data-page]:not([data-page=home]),html.tabs[data-page]:not([data-page=home]) body{overflow:hidden;height:100%}

@@ -1,0 +1,135 @@
+/* the project panel's paper sits in the same light as the boards: a little of the paint in the paper, and the board's colour, darkened, for its ink */
+.story{--shade:color-mix(in oklab,var(--ground) 45%,#000)}
+.story{--paper:color-mix(in oklab,var(--print) 91%,var(--sign));--paper-ink:color-mix(in oklab,var(--sign) 42%,#140c1a);--paper-mid:color-mix(in oklab,var(--paper-ink) 68%,var(--paper));--paper-rule:color-mix(in srgb,var(--paper-ink) 16%,transparent)}
+
+/* the full story opens into a sheet in the same painted frame as the boards */
+.sheet{padding:12px;border-radius:6px;
+  background:radial-gradient(130% 150% at 0 0,color-mix(in srgb,var(--sign-ink) 10%,transparent),transparent 62%),repeating-linear-gradient(177deg,transparent 0 9px,color-mix(in srgb,var(--sign-ink) 5%,transparent) 9px 10px),var(--sign);
+  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--sign-ink) 30%,transparent),inset 0 0 0 1px color-mix(in srgb,var(--sign-ink) 10%,transparent),0 6px 0 color-mix(in oklab,var(--sign) 55%,#000),0 0 0 1px color-mix(in srgb,var(--shade) 60%,transparent),0 30px 52px color-mix(in srgb,var(--shade) 80%,transparent)}.story-pic{margin:0;position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:2px 2px 0 0;background:#141024}.story-pic svg{position:absolute;inset:0;width:100%;height:100%}.story-pic figcaption{position:absolute;left:14px;bottom:10px;color:var(--ink-faint)}
+.story-body{background:var(--paper);color:var(--paper-ink)}
+.story-title{margin:0;line-height:.86;color:var(--paper-ink);letter-spacing:var(--poster-track)}
+.story .t-meta{color:var(--paper-mid)}
+.story h3{margin:0 0 6px;font:600 18px/1.3 var(--font-sign);color:var(--paper-ink)}
+.story-stack{margin:0;font:500 13px/1.4 var(--font-sign);color:color-mix(in oklab,var(--paper-ink) 80%,var(--paper))}
+.story .plinks .plink{color:var(--paper-ink);border-color:color-mix(in srgb,var(--paper-ink) 28%,transparent)}
+.story .plink:hover{background:color-mix(in srgb,var(--paper-ink) 8%,transparent);border-color:color-mix(in srgb,var(--paper-ink) 50%,transparent)}
+.story .plink:focus-visible{outline-color:var(--paper-ink)}.story-pic figcaption{left:50%;top:50%;bottom:auto;transform:translate(-50%,-50%);white-space:nowrap}
+.story-pic{background:repeating-linear-gradient(135deg,transparent 0 14px,color-mix(in srgb,var(--ink) 3%,transparent) 14px 15px),#120e20}
+/* the story keeps its outlined links, on paper */
+.plinks{display:flex;flex-wrap:wrap;gap:8px}
+.plink{display:inline-flex;align-items:center;gap:7px;font:600 14px/1 var(--font-sign);text-decoration:none;border:1px solid;border-radius:8px;padding:10px 12px 10px 10px}
+.plink svg{width:16px;height:16px;fill:currentColor;flex:none}
+.plink.todo{opacity:.45;border-style:dashed;pointer-events:none}
+.story-plinks{margin-top:22px}
+
+.story-stack.todo{opacity:.6;font-style:italic}
+
+/* the real thing: a screen recording or screenshot fills the panel edge to edge */
+.shot video,.shot img{display:block;width:100%;height:100%;object-fit:cover}
+.story-pic.shot{aspect-ratio:16/10;background:#0b0c10;overflow:hidden}
+
+/* the full story */
+html:has(.story[open]){overflow:hidden}
+.story{padding:0;border:0;background:none;color:inherit;max-width:none;max-height:none;width:100%;height:100%;overflow:auto;overscroll-behavior:contain}
+.story[open]{display:grid;justify-items:center;align-items:start;padding:6vh 20px 8vh}
+.story::backdrop{background:rgba(6,2,26,.64);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.sheet{position:relative;width:min(940px,100%);transform-origin:0 0}
+.sheet-in{border-radius:3px;overflow:hidden}
+.story-body{padding:32px 42px 36px}
+.story-title{font-size:clamp(60px,6.4vw,92px)}
+.story-what{margin:12px 0 0;font:400 22px/1.45 var(--font-read);max-width:40ch}
+.story-grid{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-top:28px}
+.story-grid p{margin:0;font:400 17px/1.55 var(--font-read)}
+.story-how{margin-top:30px}
+.story-how ol{margin:6px 0 0;padding:0;list-style:none;counter-reset:s;display:grid;gap:14px}
+.story-how li{counter-increment:s;display:grid;grid-template-columns:40px minmax(0,1fr);font:400 17px/1.55 var(--font-read);max-width:68ch}
+.story-how li::before{content:counter(s);font:400 32px/.9 var(--font-poster);color:#1b87a6}
+.story-stack{margin-top:28px;padding-top:14px;border-top:1px solid var(--paper-rule)}
+.story-links{margin:10px 0 0}.story .link{color:#2b0b27;text-decoration-color:rgba(43,11,39,.4)}
+.story-close{position:absolute;top:24px;right:24px;z-index:2;width:42px;height:42px;display:grid;place-items:center;border:0;border-radius:50%;background:rgba(243,239,230,.94);color:#2b0b27;cursor:pointer;box-shadow:0 4px 12px rgba(1,0,30,.3)}
+.story-close svg{width:16px;height:16px}
+.story-close:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+
+/* lately: a print lifts out to full size and develops like a Polaroid, pale and warm first, then into colour */
+.open-print{cursor:zoom-in}
+.open-print:focus-visible{outline:2px solid var(--focus);outline-offset:6px}
+html:has(.viewer[open]){overflow:hidden}
+.viewer{padding:0;border:0;background:none;max-width:none;max-height:none;width:100%;height:100%;overflow:hidden}
+.viewer[open]{display:grid;place-items:center}
+.viewer::backdrop{background:rgba(6,2,26,.7);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.viewer .print.big{width:min(500px,84vw,calc((100svh - 140px) * .8));transform-origin:0 0;cursor:zoom-out;box-shadow:0 40px 80px rgba(1,0,30,.6)}
+.viewer .print.big:hover{transform:none}
+.viewer .print.big figcaption{font-size:17px;padding:12px 4px 16px}
+.viewer .ph::after{content:"";position:absolute;inset:0;background:#f4efe4;opacity:0;pointer-events:none}
+.viewer .ph.develop svg,.viewer .ph.develop img{animation:develop 2.4s var(--ease-out) both}
+.viewer .ph.develop::after{animation:veil 2.4s var(--ease-out) both}
+@keyframes develop{0%{filter:saturate(0) contrast(.45) brightness(1.5) sepia(.5)}55%{filter:saturate(.55) contrast(.8) brightness(1.12) sepia(.2)}100%{filter:none}}
+@keyframes veil{0%{opacity:.9}50%{opacity:.28}100%{opacity:0}}
+.viewer-close{position:fixed;top:22px;right:22px}
+
+/* the email's copy button: the icon swaps to a tick on copy */
+.mail-copy{position:relative;top:-.3em;display:inline-grid;place-items:center;vertical-align:middle;padding:7px;border:1px solid var(--hairline);border-radius:5px;background:none;cursor:pointer;font:500 13px/1 var(--font-sign);color:var(--ink-muted);transition:color var(--dur-2),border-color var(--dur-2)}
+.mail-copy:hover{color:var(--ink);border-color:color-mix(in srgb,var(--ink) 40%,transparent)}
+.mail-copy.done{color:var(--ink);border-color:var(--blaze)}
+.mail-copy svg{grid-area:1/1;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;transition:opacity .18s,scale .22s var(--ease-out)}
+.mail-copy .ic-done{opacity:0;scale:.5;stroke-width:1.9}
+.mail-copy.done .ic-copy{opacity:0;scale:.7}
+.mail-copy.done .ic-done{opacity:1;scale:1}
+@media (prefers-reduced-motion:reduce){.mail-copy svg{transition:none}}
+/* the About page and the contact card draw the same button on their own surfaces */
+.ab-copy.mail-copy,.cc-copy.mail-copy{all:unset;cursor:pointer;display:inline-grid;place-items:center;vertical-align:middle;padding:7px;border-radius:6px;background:color-mix(in srgb,currentColor 12%,transparent);text-shadow:none}
+.ab-copy.mail-copy:hover,.cc-copy.mail-copy:hover{background:color-mix(in srgb,currentColor 20%,transparent)}
+.cc-copy.mail-copy{flex:none;margin-right:8px;color:#f4f1fb;padding:8px}
+.cc-copy.mail-copy:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.viewer .ph.develop svg,.viewer .ph.develop img,.viewer .ph.develop::after{animation:none}}
+
+/* prints: the viewer's print and the polaroids share the paper */
+.print{margin:0;background:var(--print);padding:10px 10px 0;border-radius:2px;box-shadow:0 22px 40px rgba(1,0,30,.45);transform:rotate(var(--r,0deg));
+  transition:transform var(--dur-3) var(--ease-out),box-shadow var(--dur-3) var(--ease-out)}
+.print:hover{transform:rotate(0) translateY(-6px);box-shadow:0 30px 60px rgba(1,0,30,.55)}
+.print .ph{position:relative;aspect-ratio:4/5;overflow:hidden;background:#222}
+.print .ph svg,.print .ph img{position:absolute;inset:0;width:100%;height:100%}
+.print .ph img{display:block;object-fit:cover}
+.print .stamp{position:absolute;right:8px;bottom:6px;font:600 13px/1 var(--font-sign);letter-spacing:.12em;color:var(--stamp);text-shadow:0 0 6px rgba(255,120,30,.6);font-variant-numeric:tabular-nums}
+.print figcaption{font:400 13px/1.4 var(--font-read);font-style:italic;color:#3b3550;padding:8px 2px 12px}
+
+@media (max-width:900px){
+  .story-grid{grid-template-columns:1fr;gap:16px}
+  .story[open]{padding:12px 10px 20px}.story-body{padding:22px 20px 26px}.story-what{font-size:19px}.story-close{top:18px;right:18px}
+}
+
+.story-lede{margin:16px 0 0;max-width:62ch;font:400 17px/1.55 var(--font-read)}
+.story-how ul{margin:0;padding-left:1.1em;display:grid;gap:8px}
+.story-built{margin-top:28px;padding-top:14px;border-top:1px solid var(--paper-rule)}
+.story-built h3{margin:0 0 10px}
+/* a project's story in two columns: summary and what I built to read, the figures, stack and links beside them */
+.sheet-in{overflow:clip}
+.story-cols{display:grid;grid-template-columns:minmax(0,1fr) 212px;grid-template-rows:auto 1fr;column-gap:clamp(36px,5vw,56px);margin-top:22px}
+.story-cols>.story-lede{grid-column:1;grid-row:1;margin:0;max-width:62ch}
+.story-cols>.story-how{grid-column:1;grid-row:2;margin-top:30px;align-self:start}
+.story-cols .story-how>p{margin:0 0 16px;max-width:62ch;font:400 17px/1.55 var(--font-read)}
+.story-cols .story-how ul{margin:0;padding:0;list-style:none;display:grid;gap:11px;max-width:62ch}
+.story-cols .story-how li{display:block;position:relative;padding-left:22px;font:400 16.5px/1.55 var(--font-read)}
+.story-cols .story-how li::before{content:"";position:absolute;left:2px;top:.74em;width:9px;height:2px;border-radius:1px;background:var(--rule)}
+.story-side{grid-column:2;grid-row:1/span 2;align-self:start;position:sticky;top:28px;padding-top:4px}
+.story-facts{margin:0;display:grid;gap:18px}
+.story-facts dt{font:400 40px/.9 var(--font-poster);letter-spacing:var(--poster-track);color:var(--paper-ink);white-space:nowrap}
+.story-facts dt .lt{font:300 .66em/1 var(--font-sign);margin-right:2px;vertical-align:.1em}
+.story-facts dd{margin:6px 0 0;font:500 13px/1.35 var(--font-sign);color:var(--paper-mid)}
+.story-side .story-built{margin-top:24px}
+.story-side .story-built h3{font-size:15px}
+.story-side .story-plinks{margin-top:14px}
+.story-body{container-type:inline-size}
+@container (max-width:640px){
+  .story-cols{grid-template-columns:minmax(0,1fr);grid-template-rows:none}
+  .story-side{grid-column:1;grid-row:2;position:static;margin-top:24px;padding-top:0}
+  .story-cols>.story-how{grid-row:3}
+  .story-facts{grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:16px 20px}
+  .story-facts dt{font-size:34px}}
+.story-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.story-chips li{font:500 13px/1 var(--font-sign);padding:7px 10px;border-radius:4px;color:var(--paper-ink);background:color-mix(in srgb,var(--paper-ink) 9%,transparent)}
+.story-chips.todo{display:block;font:italic 500 13px/1.3 var(--font-sign);opacity:.6}
+.story-plinks{margin-top:16px;gap:6px 20px}
+.story-plinks .plink{border:0;padding:6px 0;border-radius:0;background:none}
+.story-plinks .plink:hover{background:none;text-decoration:underline;text-underline-offset:3px}
+.story-plinks .plink.todo{border:0}
