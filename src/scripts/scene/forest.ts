@@ -9,7 +9,7 @@ import { orbPos } from '../sky/orb';
 export function buildForest() {
   const Lf = LANDS.projects, land = Lf.land; land.clear(); Lf.rims = { L: [], R: [] }; Lf.shafts = {};
   const P = (q: number[]) => q[0].toFixed(1) + ' ' + q[1].toFixed(1), poly = (pts: number[][]) => 'M' + pts.map(P).join('L') + 'Z';
-  const gd = land.defs, layer = (dep: number) => land.layer(dep);
+  const gd = land.defs, layer = (dep: number, cls?: string) => land.layer(dep, cls);
   const grad = (id: string, stops: [number, string, number][], x2 = 0, y2 = 1) => { const lg = el('linearGradient', { id, x1: 0, y1: 0, x2, y2 }, gd); for (const [o, c, a] of stops) el('stop', { offset: o, style: `stop-color:${c};stop-opacity:${a}` }, lg); };
   grad('fr-hz', [[0, 'var(--sky-horizon)', 0], [1, 'var(--sky-horizon)', .85]]);
   grad('fr-sh', [[0, 'var(--orb)', .95], [.55, 'var(--orb)', .5], [1, 'var(--orb)', 0]]);
@@ -56,18 +56,18 @@ export function buildForest() {
       el('path', { d: sd, fill: 'none', stroke: o.fill, 'stroke-width': Math.max(1.4, Math.min(2.6, w * .045)), 'stroke-linecap': 'round' }, parent); } };
 
   /* the middle trees, softened by distance, kept to the sides */
-  const midT = layer(.45);
+  const midT = layer(.45, 'tall');
   const midF = 'color-mix(in oklab, var(--ridge-3) 58%, var(--sky-horizon))', farF = 'color-mix(in oklab, var(--ridge-3) 34%, var(--sky-horizon))';
   for (const [x, w] of [[10, 9], [70, 8], [112, 7], [1374, 7], [1404, 9], [1432, 8]]) trunk(midT, x, w, fM(x) + 4, { lean: (r() - .5) * 10, fill: farF, stubs: 6 });
   for (const [x, w] of [[-6, 20], [30, 22], [116, 12], [1366, 13], [1412, 22], [1460, 26]]) trunk(midT, x, w, fS(x) + 6, { lean: (r() - .5) * 18, fill: midF, stubs: 9 });
 
   /* shafts of light through the trees, slanting away from the sun: one set for a sun on the left, one for the right */
-  for (const k of ['L', 'R'] as const) { const sg = el('g', { class: 'shafts', opacity: 0 }, layer(.55)), s = k === 'L' ? 1 : -1; Lf.shafts[k] = sg;
+  for (const k of ['L', 'R'] as const) { const sg = el('g', { class: 'shafts', opacity: 0 }, layer(.55, 'tall')), s = k === 'L' ? 1 : -1; Lf.shafts[k] = sg;
     for (const [x0, w0, a] of [[180, 70, .9], [380, 46, .6], [560, 110, 1], [860, 60, .7], [1060, 90, .85]]) { const xs = k === 'L' ? x0 : 1440 - x0, run = 560 * s;
       el('path', { d: poly([[xs - w0 / 2 - run * .45, -420], [xs + w0 / 2 - run * .45, -420], [xs + run + w0 * 1.3, 900], [xs + run - w0 * 1.3, 900]]), style: `fill:url(#fr-sh);opacity:${a}` }, sg); } }
 
   /* the near trees: the two that frame the clearing, and the edges of two more */
-  const nearT = layer(.85), dark = 'color-mix(in oklab, var(--ridge-5) 78%, var(--ridge-4))', rim = 'color-mix(in oklab, var(--ridge-2-light) 64%, var(--orb))',
+  const nearT = layer(.85, 'tall'), dark = 'color-mix(in oklab, var(--ridge-5) 78%, var(--ridge-4))', rim = 'color-mix(in oklab, var(--ridge-2-light) 64%, var(--orb))',
     bark = 'color-mix(in oklab, var(--ridge-5) 60%, var(--ground))';
   for (const [x, w, ln] of [[-92, 132, 8], [62, 74, -10], [1394, 80, 12], [1530, 120, -6]]) trunk(nearT, x, w, 884, { lean: ln, fill: dark, rim, bark });
   Lf.ropeAt = [62 + 37, 1394 - 40];   /* inner edges of the two trees the line is tied between */

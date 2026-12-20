@@ -16,6 +16,8 @@
    down for the words) is a px translateY on the root. JS sets transition:none on the root while a page scrolls ── */
 .land{position:absolute;inset:0;width:100%;height:100%;transition:transform .9s var(--ease-out)}
 .land>.layer{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:hidden}
+/* the forest's trunks run up past the land's top, so when the land is let down for the words they still reach the top of the screen */
+.land>.layer.tall{overflow:visible}
 .land>.land-defs{position:absolute;width:0;height:0;overflow:hidden}
 /* the land's measuring stick: the layers' box, never painted, never moved (see layers.ts) */
 .land>.land-ref{position:absolute;inset:0;width:100%;height:100%;visibility:hidden;pointer-events:none}
