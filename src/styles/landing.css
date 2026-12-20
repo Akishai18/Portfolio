@@ -23,7 +23,8 @@
 .hero-title .tag .entity{font-weight:400}
 /* the landing: the name, then the short version in a few plain lines over the sky. Left-aligned, a measure that reads,
    and each line takes its own ink from the sky behind it */
-.hero-title{display:block;justify-items:normal;width:min(29em,calc(52vw - var(--gutter)));min-width:0;top:clamp(84px,12vh,150px);font-size:clamp(17px,min(1.22vw,2.35vh),29px)}
+/* the column keeps a floor in vw, so a reader who shrinks the text (Safari's zoom text only) gets longer lines, not a narrow strip beside empty sky */
+.hero-title{display:block;justify-items:normal;width:min(max(29em,36vw),calc(52vw - var(--gutter)));min-width:0;top:clamp(84px,12vh,150px);font-size:clamp(17px,min(1.22vw,2.35vh),29px)}
 /* the postcard: a hand-written greeting resting on the poster name, the way old "Greetings from" cards put script
    over block letters. Inside .hero-head 1em is the name's size, so the greeting and the rule keep their proportions */
 .hero-head{position:relative;display:block;margin:0 0 .26em;font-size:clamp(72px,min(8.2vw,13.4vh),206px)}
