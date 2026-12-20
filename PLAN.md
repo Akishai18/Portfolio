@@ -34,16 +34,14 @@ portfolio/                      git root (this repo), branch redesign_site
 │   ├── design.md  content.json  tokens.json  README.md
 │   ├── reference/index.html (+ extracted/, media/)   open directly in Chrome to compare
 │   └── screenshots/            43 targets
-├── astro.config.mjs  tsconfig.json  package.json  pnpm-lock.yaml  .env.example
-├── .github/workflows/rebuild.yml   nightly Vercel deploy-hook ping (refreshes the commit arc)
-├── scripts/fetch-contributions.mjs build-time GitHub data → src/data/contributions.json
+├── astro.config.mjs  tsconfig.json  package.json  pnpm-lock.yaml
+├── scripts/verify.mjs              the screenshot matrix (`pnpm verify`)
 ├── public/
 │   ├── media/                  the 17 images/videos (served at /media/...)
 │   ├── logos/uoft-crest-mask.png
 │   ├── favicon.svg  robots.txt  resume.pdf
 └── src/
     ├── content/content.json    THE copy file. Wording changes happen here only.
-    ├── data/contributions.json generated at build; a committed fallback is kept
     ├── layouts/Layout.astro    <head>: fonts, meta, theme-color, no-JS sky defaults
     ├── pages/index.astro       composes the whole single-page app
     ├── components/
@@ -71,7 +69,7 @@ The mockup is correct in look and behaviour. It is slow for one reason: each lan
 
 **Content.** Every string is read from `src/content/content.json` in Astro frontmatter. The landing's entity links are produced by a helper that wraps each `links[].label` in the line text. Alt text, tooltips, logbook rows and the panel copy all come from the JSON.
 
-**Commit arc.** `scripts/fetch-contributions.mjs` runs before `astro build`: GitHub GraphQL `contributionsCollection` when `GITHUB_TOKEN` is set; otherwise the public profile calendar HTML; otherwise the committed fallback. The result is inlined into the page as JSON (it is scene data, outside the JS budget). A nightly GitHub Action pings a Vercel deploy hook so the arc stays current.
+**Commit arc.** Removed 2026-12-19 at Akishai's request ("nothing crazy, let's remove it"): the fetcher, the baked-in JSON, the nightly workflow and `.env.example` are gone, `pnpm build` is plain `astro build`, and the sun and moon ride their natural arc (`fitOrb` now only keeps the orb under the header on short windows). The night's background stars and the shooting star stay.
 
 **No-JS / first paint.** `:root` carries the night palette; the scene has a CSS gradient under the WebGL canvas; the HTML is complete without JS.
 
@@ -83,8 +81,8 @@ The mockup is correct in look and behaviour. It is slow for one reason: each lan
 | `color.ts` | 10–33 | OKLab/OKLCH mix, `mixEarth`, `capC`, contrast |
 | `sky/palette.ts` | 35–78 | stops/keys from `tokens.json`, `paletteAt`, phase names, moon, snow |
 | `sky/shader.ts` | 521–555 | WebGL sky with context-loss fallback |
-| `sky/stars.ts` | 557–639 | stars + commit arc canvas, tooltip, reveal, shooting stars |
-| `sky/orb.ts` | 668–684, 1625–1656 | arc, `fitOrb`, per-page parking, `moveOrb` |
+| `sky/stars.ts` | 557–639 | the night's stars, shooting stars, the cursor light (the commit arc was removed) |
+| `sky/orb.ts` | 668–684, 1625–1656 | arc, `fitOrb` (header clearance only), per-page parking, `moveOrb` |
 | `sky/time.ts` | 685–751, 719–751 | `applyTime`, live/cycle modes, tween, time panel |
 | `ink.ts` | 641–665, 1976–1989 | `inkSky`, `inkPage`, the greeting's orange |
 | `scene/util.ts` | 79–120, 471–484 | rng, noise, `el()`, `pine()`, `towerFar()` |
@@ -132,7 +130,7 @@ Dropped (design.md §12): `#descent` and everything only it used (trail path, co
 - [x] **5. Pages:** Work (index, drawers, plates) → Projects (prints, lines, marks, panel, Also built) → About (kiosk, polaroids, posters, planting) → Milestones (panes, signs, logbook).
 - [x] **6. Global:** header/nav/contact, time button, ⌘K, cursor, scroll-past-end, copy, deep links from landing entities.
 - [x] **7. Polish:** responsive at every breakpoint, a11y pass, performance rules, build size, Lighthouse-ish sanity.
-- [x] **8. Data + ops:** contributions fetcher, nightly workflow, README, `.env.example`.
+- [x] **8. Data + ops:** README. (The contributions fetcher, nightly workflow and `.env.example` shipped and were removed with the commit arc.)
 
 ## 7. Risks and judgement calls
 
@@ -140,7 +138,6 @@ Dropped (design.md §12): `#descent` and everything only it used (trail path, co
 - **Cross-SVG `<use>` and `url(#id)`.** Used for the lake reflection and gradients. Works in current Chrome/Firefox/Safari for same-document inline SVG; verified in step 4.
 - **Fonts.** Loaded from Google Fonts exactly as `tokens.json` lists (the mockup's choice). Self-hosting via Astro's Fonts API is a possible later win; not done now to avoid changing metrics mid-port.
 - **Résumé and X.** The handoff marks both `#`. The current live site links `/resume.pdf` (file kept from the old repo) and `https://x.com/Akishai_S`. Both are wired in and flagged for confirmation in the morning summary. One-line change in `content.json` to revert.
-- **Commit arc data.** Real numbers need either `GITHUB_TOKEN` in Vercel (preferred, GraphQL) or the public calendar scrape (no secret, less robust). The fetcher tries both and falls back to a seeded sample, labelled as such in the build log.
 - **Reference vs design.md disagreements** are resolved in the reference's favour and listed in the summary.
 
 ## 8. Status (2026-12-19, overnight build)
@@ -158,5 +155,7 @@ Morning review (2026-12-19): Résumé/X links and the hardcoded UI chrome string
 
 Not done, by design or for Akishai to decide:
 - Résumé/X links taken from the old site (see §7); confirmed 2026-12-19.
-- `GITHUB_TOKEN` in Vercel (optional; the public calendar works today), `VERCEL_DEPLOY_HOOK` secret for the nightly refresh.
 - Apple touch icon (only `favicon.svg` ships); self-hosted fonts (Google Fonts, as the handoff lists).
+- **About edge trees (2026-12-19).** The flat stepped pines at the lake's edges are replaced by `spruce()` (`scene/util.ts`): tiers of drooping boughs on a bare trunk, seeded. `meadowEdges()` in `scene/meadow.ts` stands three per side (a tall near one, darkest and cut by the screen's edge; a paler one a step behind; a sapling) on the near bank, anchored to the screen's edges through the land's CTM rather than to scene x, so tall windows that crop the scene's sides (1615×1233) still have them, and the left ones keep clear of the words' column (the near tree's widest bough stays 12 units short of it). Two layers at depth .9/.95, so they hold still under the pointer; redrawn only when the screen edges or the column move; none at ≤900px. The right ones run behind the sign.
+- **Commit arc removed (2026-12-19).** See §3; the landing's top right is open sky now, and the sun's arc is its natural one.
+

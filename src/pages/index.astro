@@ -14,10 +14,6 @@ import PageAbout from '../components/PageAbout.astro';
 import Dialogs from '../components/Dialogs.astro';
 import ProjectStories from '../components/ProjectStories.astro';
 import Palette from '../components/Palette.astro';
-import contributions from '../data/contributions.json';
-
-/* the commit arc's data, baked in at build time (scripts/fetch-contributions.mjs). Scene data, outside the JS budget. */
-const contrib = { source: contributions.source, total: contributions.total, days: contributions.days.map((d) => [d.d, d.n]) };
 ---
 <Layout>
   <Mark />
@@ -36,6 +32,5 @@ const contrib = { source: contributions.source, total: contributions.total, days
   <Dialogs />
   <ProjectStories />
   <Palette />
-  <script type="application/json" id="contrib-data" is:inline set:html={JSON.stringify(contrib)} />
   <script src="../scripts/main.ts"></script>
 </Layout>

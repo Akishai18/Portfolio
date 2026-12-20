@@ -109,8 +109,7 @@
           }
         ]
       }
-    ],
-    "commits_widget": "GitHub contributions for the past year drawn as an arc of stars (one star per day, brighter = more commits), Jan to Dec, with a total and a Today marker"
+    ]
   },
   "about": {
     "title": "About",

@@ -3,7 +3,6 @@
 import { S, TITLES, root, hero, reduce, $, type PageId } from './state';
 import { LAND, type Land } from './scene/layers';
 import { LANDS, landsLight } from './scene/lands';
-import { fadeGrid, hideTips } from './sky/stars';
 import { moveOrb } from './sky/orb';
 import { inkPage, inkSky } from './ink';
 import { fitLand } from './pages/fit';
@@ -38,7 +37,7 @@ export function goPage(page: PageId, opts: { force?: boolean; instant?: boolean;
   if (!SCENES[page] || page === S.PAGE && !opts.force) return;
   const from = S.PAGE, A = SCENES[from], Bs = SCENES[page], dir = ORDER.indexOf(page) >= ORDER.indexOf(from) ? 1 : -1;
   S.PAGE = page; root.dataset.page = page; document.title = Bs.title; closeCard(); hero().setAttribute('aria-label', page === 'home' ? 'Home' : cap(page));
-  markTab(opts.instant); fadeGrid(page === 'home' ? 1 : 0); landsLight(); hideTips();
+  markTab(opts.instant); landsLight();
   const narrow = innerWidth <= 1100, pan = !(reduce || opts.instant || narrow), DUR = pan ? 1400 : opts.instant ? 0 : 420, D = 1900, NEAR = .8;
   const ease = 'cubic-bezier(.62,0,.24,1)';
   /* near layers travel far enough to leave the screen and go whole, the way rocks and trees go past a walker; further ones
@@ -108,6 +107,6 @@ export function firstPaint() {
   const p0 = pageOfHash(); for (const k in SCENES) { const Sc = SCENES[k as PageId], on = k === p0; Sc.land.show(on);
     for (const e of Sc.copy) { const pg = e.classList.contains('pg'); e.style.opacity = on ? (pg ? '1' : '') : '0'; e.style.visibility = on ? (pg ? 'visible' : '') : 'hidden'; showCopy(e, on); } }
   S.PAGE = p0; root.dataset.page = p0; document.title = SCENES[p0].title;
-  if (location.hash === '#/contact') setTimeout(() => openCard(false), 400); hero().setAttribute('aria-label', cap(p0)); S.gridFade = p0 === 'home' ? 1 : 0; S.PAGES_READY = true;
+  if (location.hash === '#/contact') setTimeout(() => openCard(false), 400); hero().setAttribute('aria-label', cap(p0)); S.PAGES_READY = true;
   landsLight(); requestAnimationFrame(() => { markTab(true); moveOrb(0); fitLand(); inkPage(); emit('page', { from: null, to: p0, pan: false, dur: 0, narrow: innerWidth <= 1100, instant: true, first: true }); });
 }

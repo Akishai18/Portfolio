@@ -23,10 +23,6 @@ Requires Node ≥ 22.12 and pnpm (`corepack enable` picks the pinned version).
 
 Every word and link lives in [`src/content/content.json`](src/content/content.json). Wording changes are edits to that file only; the build renders it.
 
-## The commit arc
-
-The landing draws the past year of GitHub contributions as stars along an arc. `scripts/fetch-contributions.mjs` runs before every build and writes `src/data/contributions.json` from, in order: GitHub GraphQL (when `GITHUB_TOKEN` is set, see `.env.example`), the public profile calendar, the committed file, a seeded sample. To keep it current, `.github/workflows/rebuild.yml` pings a Vercel deploy hook nightly once the `VERCEL_DEPLOY_HOOK` secret exists in this repo's Actions settings.
-
 ## Verify against the reference
 
 ```sh
@@ -41,14 +37,13 @@ Screenshots land in `.shots/` (gitignored); compare them with `handoff/screensho
 
 ```
 src/content/content.json   copy
-src/data/contributions.json commit-arc data (generated)
 src/layouts/Layout.astro   head, fonts, meta
 src/pages/index.astro      the single document: header, scene, landing, four pages, dialogs, palette
 src/components/            one component per surface; icons/ and logos/
 src/styles/                one sheet per surface, imported by index.css
 src/scripts/
   state.ts bus.ts color.ts ink.ts router.ts depth.ts main.ts
-  sky/     palette, WebGL shader, stars + commit arc, sun and moon, time modes
+  sky/     palette, WebGL shader, stars, sun and moon, time modes
   scene/   layers.ts (the composited layer host), ridges/ (landing), gorge, forest, meadow, cab
   pages/   fit (the land makes room for the words), work, projects, milestones
   ui/      drawers, story panel, print viewer, ⌘K, contact menu, copy, cursor, scroll-past-end, marks, posters

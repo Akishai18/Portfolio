@@ -7,7 +7,7 @@ import { buildRidges, frame, frameScene, fitHill, drawBluff, mistTag, fixInlineP
 import { initCanoe, initMeadowRings } from './scene/meadow';
 import { orbEls } from './sky/orb';
 import { sky } from './sky/shader';
-import { sizeStars, initStars, revealStars } from './sky/stars';
+import { sizeStars, initStars } from './sky/stars';
 import { applyTime, syncPanel, startCycle, initTime } from './sky/time';
 import { inkSky } from './ink';
 import { initRouter, firstPaint } from './router';
@@ -52,8 +52,8 @@ function boot() {
   /* the intro waits for the web fonts (at most 0.9 s), so the hill and the scene are laid out for the real type before anything rises in */
   const fontsIn = document.fonts ? Promise.race([Promise.all(FONTS.map(f => document.fonts.load(f).catch(() => {}))), new Promise(r => setTimeout(r, 900))]) : Promise.resolve();
   fontsIn.then(() => { relayout(); inkSky(); requestAnimationFrame(() => requestAnimationFrame(() => { body.classList.remove('loading');
-    if (reduce) { body.classList.add('lamp-on', 'settled'); hero().classList.add('band-ready'); emit('settled'); return; }
+    if (reduce) { body.classList.add('lamp-on', 'settled'); emit('settled'); return; }
     setTimeout(() => body.classList.add('lamp-on'), 1500); setTimeout(() => { body.classList.add('settled'); emit('settled'); scrollTick(); }, 1600);
-    setTimeout(() => revealStars(() => hero().classList.add('band-ready')), 1100); })); });
+  })); });
 }
 boot();

@@ -10,8 +10,7 @@
   "packageManager": "pnpm@10.11.1",
   "scripts": {
     "dev": "astro dev",
-    "contributions": "node scripts/fetch-contributions.mjs",
-    "build": "node scripts/fetch-contributions.mjs && astro build",
+    "build": "astro build",
     "preview": "astro preview",
     "verify": "node scripts/verify.mjs"
   },

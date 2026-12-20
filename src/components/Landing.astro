@@ -18,13 +18,7 @@ function segments(line: (typeof landing.lines)[number]) {
 }
 const icons = { GitHub, LinkedIn, Email: Mail, Résumé: Resume, X } as Record<string, any>;
 const discs = site.links.map((l) => ({ ...l, Icon: icons[l.label], external: /^https?:|\.pdf$/.test(l.href) }));
-/* the commit arc's labels and caption; the figures come from the data at runtime */
-const caption = 'A year of commits, one star per day. Brighter days had more.';
-const github = site.links.find((l) => l.label === 'GitHub')!.href;
 ---
-<div class="star-tip t-meta" id="star-tip"></div>
-<div class="band-caption t-meta" id="band-caption">{caption}</div>
-<a class="band-label start t-meta" id="band-start" data-sky href={github} target="_blank" rel="noopener"></a><div class="band-label today t-meta" id="band-today" data-sky aria-hidden="true">Today</div>
 <div class="hero-title">
   <div class="hero-head"><p class="hey" data-sky>{landing.greeting}</p><h1 class="t-name t-poster worn" data-sky="span">{landing.name}</h1></div>
   <div class="sum" aria-label="In brief">

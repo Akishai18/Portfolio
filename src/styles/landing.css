@@ -6,30 +6,10 @@
   transition:opacity var(--dur-2) var(--ease-out),transform var(--dur-2) var(--ease-out);box-shadow:0 18px 48px rgba(1,0,30,.55)}
 .entity .gloss b{display:block;color:var(--ink);font-weight:600;margin-bottom:2px}
 .entity:hover .gloss,.entity:focus-visible .gloss{opacity:1;transform:none}
-.star-tip{position:absolute;z-index:5;pointer-events:none;padding:6px 10px;border-radius:var(--radius-sm);background:var(--surface);border:1px solid var(--hairline);color:var(--ink);white-space:nowrap;opacity:0;transform:translate(-50%,-140%);transition:opacity var(--dur-1)}
-.star-tip.on{opacity:1}
-.band-caption{position:absolute;z-index:3;opacity:0;transition:opacity var(--dur-3);pointer-events:none}
-.band-caption.on{opacity:1}
-.band-label{position:absolute;z-index:3;pointer-events:none;color:var(--sky-ink);opacity:0;transition:opacity var(--dur-3);white-space:nowrap;font-size:11px;letter-spacing:.06em}
-.band-ready .band-label{opacity:.9}
 /* small text over the sky: each piece takes whichever ink reads best on the sky right behind it, plus a soft halo in the other ink */
 [data-sky][data-ink=light]:not(h1){text-shadow:0 0 12px rgba(20,6,32,.56),0 0 2px rgba(20,6,32,.4)}
 [data-sky][data-ink=dark]:not(h1){text-shadow:0 0 12px rgba(255,244,236,.66),0 0 2px rgba(255,244,236,.45)}
 .hero-title .sum p[data-ink=light]{text-shadow:0 0 16px rgba(20,6,32,.6),0 0 4px rgba(20,6,32,.42),0 1px 1px rgba(20,6,32,.3)}
-/* the year's total leads into the band from its left end; on phones the band spans the width, so it sits under the start */
-.band-label.start{transform:translate(calc(-100% - 16px),calc(-50% - 17px));font-size:13px;letter-spacing:.02em;pointer-events:auto;text-decoration:none;display:flex;align-items:center;gap:7px;padding:4px 2px;transition:opacity var(--dur-3)}
-.band-label.start .gh{width:15px;height:15px;fill:currentColor;flex:none;opacity:.8;transition:opacity var(--dur-1)}
-.band-label.start b{font-size:18px;font-weight:600;letter-spacing:0;font-variant-numeric:tabular-nums;margin-right:-2px}
-.band-label.start span{background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;padding-bottom:1px;transition:background-size var(--dur-2)}
-.band-ready .band-label.start:hover,.band-ready .band-label.start:focus-visible{opacity:1}
-.band-label.start:hover .gh,.band-label.start:focus-visible .gh{opacity:1}
-.band-label.start:hover span,.band-label.start:focus-visible span{background-size:100% 1px}
-.band-label.start:focus-visible{outline:2px solid currentColor;outline-offset:3px;border-radius:4px}
-/* under the grid's start it stacks into a narrow block, so it takes as little of the sun and moon's sky as it can */
-.band-label.start[data-pos=below]{transform:translate(-4px,8px);display:grid;grid-template-columns:auto auto;justify-content:start;column-gap:6px;font-size:12px}
-.band-label.start[data-pos=below] b{font-size:15px}
-.band-label.start[data-pos=below] span{grid-column:2;justify-self:start;margin-top:-1px}
-.band-label.today{transform:translate(calc(-100% + 2px),9px)}
 
 /* the name floats in the sky like a poster title; its colour flips light/dark with the sky behind it */
 .hero-title{position:absolute;left:var(--gutter);top:clamp(76px,11vh,140px);z-index:2;display:grid;justify-items:center;width:max-content;min-width:min(30rem,42vw);color:var(--sky-ink,var(--ink));transition:color .6s var(--ease-out)}
@@ -99,5 +79,3 @@ body:not(.loading) .hero-head .hey{animation:hey-write 1.35s cubic-bezier(.5,.1,
 .hero-links .hl::after{padding:5px 8px;border-radius:6px;background:color-mix(in srgb,var(--sky-ink-bg) 72%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);text-shadow:none!important}
 
 /* away from home the arc's labels go with it */
-.band-label{transition:opacity .4s var(--ease-out)}
-html[data-page]:not([data-page=home]) .band-label{opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}

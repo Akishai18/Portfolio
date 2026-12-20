@@ -1,8 +1,8 @@
 /* ── the About view: the trailhead, at a lake. The lookout stands on the far ridge across still water; the ridge, the treeline
    and the tower lie mirrored in it, and after dark the cab's lamp shimmers there. The trail climbs to the tower from the far
-   shore; on this side it leaves the board along the bank. Tall pines at either edge; the notice board stands on the near
-   bank (it's the page's own, so its words stay crisp). Click the water and it rings ── */
-import { el, pine, rng, towerFar, line } from './util';
+   shore; on this side it leaves the board along the bank. Spruces frame it at the screen's edges; the notice board stands on
+   the near bank (it's the page's own, so its words stay crisp). Click the water and it rings ── */
+import { el, pine, spruce, rng, towerFar, line } from './util';
 import { LANDS } from './lands';
 import { S, reduce } from '../state';
 import { sstep } from '../color';
@@ -108,10 +108,36 @@ export function buildMeadow(TXo?: number) {
     reeds += `M${(x - .9).toFixed(1)} ${y.toFixed(1)}Q${(x + lean * .4).toFixed(1)} ${(y - h * .5).toFixed(1)} ${(x + lean).toFixed(1)} ${(y - h).toFixed(1)}L${(x + .9).toFixed(1)} ${y.toFixed(1)}Z`;
     if (r() < .6) reeds += `M${(x + lean * .8 - 1.6).toFixed(1)} ${(y - h * .8).toFixed(1)}h3.2v${(-h * .16).toFixed(1)}h-3.2Z`; }
   el('path', { d: tf + reeds, fill: 'color-mix(in oklab, var(--ridge-4) 76%, var(--ridge-5))' }, near);
-  /* tall pines at the edges, framing it: two on the left, one behind the board on the right */
-  const edge = layer(.95), dark = 'color-mix(in oklab, var(--ridge-5) 80%, var(--ground))';
-  el('path', { d: pine(-8, fN(0) + 4, 480, 150) + pine(46, fN(46) + 4, 318, 112) + pine(1424, fN(1424) + 4, 520, 170), fill: dark }, edge);
+  /* the spruces at the screen's edges, in front of the bank: a paler pair behind, the two near ones in front. They stand
+     where the screen's edges fall, so they are drawn by meadowEdges() once those are known */
+  edgeBack = el('path', { fill: 'color-mix(in oklab, color-mix(in oklab, var(--ridge-4) 52%, var(--ridge-5)) 84%, var(--sky-horizon))' }, layer(.9)) as SVGPathElement;
+  edgeNear = el('path', { fill: 'color-mix(in oklab, var(--ridge-5) 80%, var(--ground))' }, layer(.95)) as SVGPathElement; edgeKey = '';
 }
+
+/* ── the edge trees. Each side has three: a tall near spruce, darkest, partly cut off by the screen's edge; a smaller one a
+   step behind it, paler in the haze; and a sapling at their feet. They are anchored to the screen's edges, not to the
+   scene's, so a tall window that crops the scene's sides still has them, and on the left they keep clear of the words.
+   Both layers are at the near bank's depth, so they hold still under the pointer and their feet stay on the ground.
+   Only redrawn when the edges or the words' column actually move. Phones get none: the words run the full width there ── */
+let edgeNear: SVGPathElement | null = null, edgeBack: SVGPathElement | null = null, edgeKey = '';
+const clampN = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
+export function meadowEdges() { const La = LANDS.about; if (!La || !edgeNear || !edgeBack || !edgeNear.isConnected) return;
+  if (innerWidth <= 900) { if (edgeKey !== 'off') { edgeKey = 'off'; edgeNear.removeAttribute('d'); edgeBack.removeAttribute('d'); } return; }
+  const m = La.land.ctm({ rest: true }), notes = document.querySelector('#page-about .ab-notes'); if (!m || !notes) return;
+  const nb = notes.getBoundingClientRect(); if (!nb.width) return;   /* the page isn't showing: nothing to measure against yet */
+  const inv = m.inverse(), sx = (px: number) => new DOMPoint(px, 0).matrixTransform(inv).x;
+  const x0 = Math.max(-60, sx(0)), x1 = Math.min(1500, sx(innerWidth)), tl = sx(nb.left), key = [x0, x1, tl].map(v => v.toFixed(0)).join(':');
+  if (key === edgeKey) return; edgeKey = key;
+  const g = (x: number) => La.ground(x) + 4, r = rng(1931), roomL = clampN(tl - x0 - 20, 56, 170), roomR = 170, k = Math.min(1, roomL / 150);
+  /* left: the near tree's widest bough stays short of the words too, so a narrow margin gets a slimmer spruce, not a bare one */
+  const nx = x0 + roomL * .1, nw = Math.min(214 * Math.max(.7, k), 2 * (tl - 12 - nx) / 1.12);
+  const bx = x0 + roomL * .58, bw = Math.max(40, Math.min(124 * k, (tl - 26 - bx) / .56));
+  const sxL = Math.min(x0 + roomL * .9, tl - 30), sw = Math.min(36, (tl - 24 - sxL) / .56);
+  let back = spruce(bx, g(bx), 330 * (.8 + .2 * k), bw, r) + spruce(sxL, g(sxL), 84, sw, r), near = spruce(nx, g(nx), 560, nw, r);
+  /* right: behind the sign, which stands in front of the whole scene */
+  const rx = x1 - roomR * .08, rb = x1 - roomR * .7, rs = x1 - roomR * 1.02;
+  back += spruce(rb, g(rb), 350, 132, r) + spruce(rs, g(rs), 108, 44, r); near += spruce(rx, g(rx), 580, 222, r);
+  edgeBack.setAttribute('d', back); edgeNear.setAttribute('d', near); }
 
 /* the canoe paddles across, about a boat's length every few seconds. Once it's gone off the right of the screen it rests for
    twenty seconds, then comes in again from the left, on a slightly different line each time. Only while the About page shows,

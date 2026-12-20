@@ -34,12 +34,11 @@ export const S = {
   SW: 0, SH: 0,           // the stars canvas (= the scene) in CSS px
   /* the sun and moon */
   ORB_K: 1,               // glow strength: 1 by day, the moon's lit fraction at night
-  ORB_PATH: null as number[] | null,
+  ORB_AMP: 410,           // how high the arc over the landing climbs (scene units above y 650), see fitOrb
   ORB_DX: 0, ORB_DY: 0,   // how far the orb is parked away from its natural place on an inner page
   /* pages */
   PAGE: 'home' as PageId,
   PAGES_READY: false,
-  gridFade: 1,            // the commit arc fades out away from home
   LAND_DY: 0,             // how far the current land is let down for the words
   heroBox: null as DOMRect | null,
 };

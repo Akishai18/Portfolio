@@ -3,7 +3,7 @@
    On About the trailhead sign is sized to the room between the words and the bank, then set down onto the bank. */
 import { S, root, $ } from '../state';
 import { LANDS } from '../scene/lands';
-import { buildMeadow, meadowLight } from '../scene/meadow';
+import { buildMeadow, meadowLight, meadowEdges } from '../scene/meadow';
 import { orbFollow } from '../sky/orb';
 import { inkPage } from '../ink';
 import { hangPrints } from './projects';
@@ -25,6 +25,7 @@ export function fitLand() { const wide = innerWidth > 900, L = (LANDS as any)[S.
     /* the lookout moves with the layout, and the meadow (its bank among it) is built around the lookout: if it has to be
        rebuilt, the ground under the sign has changed since the lift was judged, so the pass is made again on the new ground */
     const tx = aboutTX(); if (Math.abs(tx - (LANDS.about.TX || 760)) <= 16) break; buildMeadow(tx); meadowLight(); }
+  if (S.PAGE === 'about') meadowEdges();
   const gm = L.land.ctm({ rest: true }); if (!gm) return; const sky0 = new DOMPoint(0, L.sky).matrixTransform(gm).y, need = needOf(L);
   S.LAND_DY = capped(need); if (S.PAGE === 'about') S.LAND_DY = seatSign(pg, S.LAND_DY);
   if (S.PAGE === 'milestones') { const sill = pg.querySelector('.cab-sill')!.getBoundingClientRect().top + pg.scrollTop, rail = new DOMPoint(0, L.rail).matrixTransform(gm).y;

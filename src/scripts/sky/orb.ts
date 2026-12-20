@@ -1,4 +1,4 @@
-/* The sun and the moon: their arc over the landing (fitted under the commit arc), and where they park on the inner pages. */
+/* The sun and the moon: their arc over the landing, and where they park on the inner pages. */
 import { el } from '../scene/util';
 import { LAND } from '../scene/layers';
 import { LANDS } from '../scene/lands';
@@ -19,20 +19,14 @@ export function orbEls() { if (els) return els; const orbSvg = $('orbsvg') as un
 export const slice = () => { const [x, y, w, h] = (LAND.ridges?.viewBox || '0 0 1440 900').split(/\s+/).map(Number), vb = { x, y, width: w, height: h };
   const s = Math.max(S.SW / vb.width, S.SH / vb.height); return { vb, s, ox: (S.SW - vb.width * s) / 2, oy: S.SH - vb.height * s }; };
 
-/* the sun rides as high as its natural arc allows, gliding just beneath the band where they meet, like the sun along the ecliptic */
-export function fitOrb(band: { x: number; y: number }[], avoid: number[][]) { if (!S.SW || !band.length) return; const { vb, s, ox, oy } = slice(), need = 48 * s + (S.SW < 700 ? 10 : 16), base = oy + (650 - vb.y) * s;
-  const line = band.filter((_, i) => i % 7 === 0 || i % 7 === 6).map(p => [p.x, p.y]), last = band[band.length - 1];
-  line.push([last.x, last.y], ...avoid); /* the Today ring sits on the band's end; its label sits outside the arch, away from the sun */
-  const top = Math.min(500 * s, base - 70), M = 96, lim: number[] = [], hs: number[] = [];
-  const clear = (x: number, y: number) => { for (const [bx, by] of line) if (Math.hypot(x - bx, y - by) < need) return false; return true; };
-  for (let i = 0; i <= M; i++) { const q = i / M, x = ox + (660 + 760 * q - vb.x) * s, nat = top * Math.pow(Math.sin(Math.PI * q), .55); let lo = 0, hi = nat;
-    if (clear(x, base - hi)) lo = hi; else for (let k = 0; k < 16; k++) { const m = (lo + hi) / 2; if (clear(x, base - m)) lo = m; else hi = m; }
-    lim.push(lo); hs.push(lo); }
-  for (let pass = 0; pass < 24; pass++) { const c = hs.slice(); for (let i = 1; i < M; i++) hs[i] = Math.min(lim[i], (c[i - 1] + 2 * c[i] + c[i + 1]) / 4); }
-  S.ORB_PATH = hs.map(h => 650 - h / s); }
+/* how high the sun and moon climb over the landing: their natural arc, lowered only as far as keeps the orb itself under the
+   header on short windows */
+export function fitOrb() { if (!S.SW) return; const { vb, s, oy } = slice(), hd = document.getElementById('header');
+  const yMin = ((hd ? hd.offsetHeight : 84) + 46 * s + 18 - oy) / s + vb.y;   /* the lowest the orb's centre may sit, in scene units */
+  S.ORB_AMP = Math.max(120, Math.min(410, 650 - yMin)); }
 
 export function orbPos(h: number) { const day = h >= 6 && h <= 19.5, p = day ? (h - 6) / 13.5 : (((h - 19.5) + 24) % 24) / 10.5, q = Math.min(1, Math.max(0, p));
-  let y = 650 - 500 * Math.pow(Math.sin(Math.PI * q), .55); const OP = S.ORB_PATH; if (OP) { const f = q * (OP.length - 1), i = Math.min(OP.length - 2, Math.floor(f)), t = f - i; y = OP[i] + (OP[i + 1] - OP[i]) * t; }
+  const y = 650 - S.ORB_AMP * Math.pow(Math.sin(Math.PI * q), .55);
   return { x: 660 + 760 * p, y, day }; }
 
 /* ── away from home they sit just behind something at the edge of the page's land (a rim of the gorge, the tall pines by the

@@ -19,6 +19,15 @@ export const el = <K extends keyof SVGElementTagNameMap>(tag: K, attrs: Attrs = 
 
 /* a pine, drawn as [x, y at the base]; h tall, w wide */
 export const pine = (x: number, y: number, h: number, w: number) => `M${x} ${y - h}L${x + w * .3} ${y - h * .66}L${x + w * .13} ${y - h * .66}L${x + w * .44} ${y - h * .36}L${x + w * .2} ${y - h * .36}L${x + w * .6} ${y + 2}L${x - w * .6} ${y + 2}L${x - w * .2} ${y - h * .36}L${x - w * .44} ${y - h * .36}L${x - w * .13} ${y - h * .66}L${x - w * .3} ${y - h * .66}Z`;
+/* a spruce, drawn as [x, y at the base], h tall and w wide at the skirt: tiers of drooping boughs that widen toward the ground,
+   a little uneven side to side, on a short bare trunk. r is a seeded random, so a tree keeps its shape between renders */
+export function spruce(x: number, by: number, h: number, w: number, r: () => number) {
+  const N = Math.round(8 + h / 46), top = by - h, trunk = h * .075, crown = by - trunk, step = (crown - top - h * .045) / N, R: number[][] = [[x, top]], L: number[][] = [];
+  for (let i = 0; i < N; i++) { const t = (i + 1) / N, env = w / 2 * (.1 + .9 * t ** .82), yi = top + h * .045 + (i + 1) * step;
+    for (const [s, A] of [[1, R], [-1, L]] as [number, number[][]][]) { const reach = env * (.8 + r() * .32) * (r() < .12 ? .78 : 1), dr = step * (.18 + r() * .22);
+      A.push([x + s * reach * .86, yi - step * .12 + dr * .5], [x + s * reach, yi + dr], [x + s * reach * (.38 + r() * .14), yi - step * (.08 + r() * .1)]); } }
+  const tw = Math.max(2.2, w * .04); R.push([x + tw, crown], [x + tw * 1.2, by + 4]); L.push([x - tw, crown], [x - tw * 1.2, by + 4]);
+  return 'M' + R.concat(L.reverse()).map(q => q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join('L') + 'Z'; }
 /* a ground line: f(x) sampled every st units, closed below */
 export const line = (f: (x: number) => number, a = -40, b = 1480, st = 6, bottom = 960) => { let d = `M${a} ${bottom}`; for (let x = a; x <= b; x += st) d += `L${x} ${f(x).toFixed(1)}`; return d + `L${b} ${bottom}Z`; };
 export const C = (a: string, pa: number, b: string) => `color-mix(in oklab, var(--${a}) ${pa}%, var(--${b}))`;
