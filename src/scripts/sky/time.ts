@@ -4,7 +4,7 @@ import { S, INK, DARK_INK, root, reduce, $ } from '../state';
 import { paletteAt, phaseName, fmtTime, nowHours, moonShadow, MOON_F, MOON_K } from './palette';
 import { mix, contrastH, lumH } from '../color';
 import { sky } from './shader';
-import { orbEls, orbPos, slice } from './orb';
+import { orbEls, orbPos, slice, placeDayMoon } from './orb';
 import { drawStars } from './stars';
 import { inkSky } from '../ink';
 import { birdsAtDawn, mtnLight } from '../scene/ridges';
@@ -25,7 +25,7 @@ export function applyTime(h: number) { S.hour = ((h % 24) + 24) % 24; const P = 
   { const skyc = mix(P['sky-zenith'], P['sky-mid'], .35), light = contrastH(INK, skyc) >= contrastH(DARK_INK, skyc);
     S.SKYINK = light ? INK : DARK_INK; root.style.setProperty('--sky-ink', S.SKYINK); root.style.setProperty('--sky-ink-bg', light ? P.ground : '#fff3ea'); }
   const { orb, orbHalo, moonShade } = orbEls(), o = orbPos(S.hour); orb.setAttribute('cx', String(o.x)); orb.setAttribute('cy', String(o.y)); orb.setAttribute('r', o.day ? '48' : '40'); orbHalo.setAttribute('cx', String(o.x)); orbHalo.setAttribute('cy', String(o.y));
-  moonShade.setAttribute('d', o.day ? '' : moonShadow(o.x, o.y, 40, MOON_F));
+  moonShade.setAttribute('d', o.day ? '' : moonShadow(o.x, o.y, 40, MOON_F)); placeDayMoon(S.hour);
   const { vb, s: k, ox, oy } = slice(), sx = S.SW ? (ox + (o.x + (S.ORB_DX || 0) - vb.x) * k) / S.SW : .5, sy = S.SH ? (oy + (o.y + (S.ORB_DY || 0) - vb.y) * k) / S.SH : .5; sky.setOrb([Math.min(1.2, Math.max(-.2, sx)), 1 - sy]);
   if (heroSeen()) redrawHero(); else heroDirty = true;
   /* in the day cycle the clock reads in ten-minute steps, so the header isn't a ticking counter */

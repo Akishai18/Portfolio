@@ -30,6 +30,9 @@
 
 /* load */
 #ridges .layer,#orbsvg .layer,.scene .far,.scene .near{transition:transform 1100ms var(--ease-out),opacity 900ms var(--ease-out)}
+/* the moon's daytime ghost: on the landing only, and never at all on the inner pages, where the orb is parked by the land */
+#orbsvg .day-moon{opacity:var(--day-moon,0);transition:opacity 900ms var(--ease-out)}
+html[data-page]:not([data-page=home]) #orbsvg .day-moon{opacity:0}
 .loading #ridges .layer,.loading #orbsvg .layer,.loading .scene .far,.loading .scene .near{transform:translateY(60px);opacity:0}
 .settled #ridges .layer,.settled #orbsvg .layer,.settled .scene .far,.settled .scene .near{transition:none}
 /* clouds: two strips carried left to right by the same wind as the smoke. The far strip is hazier and slower, the near one

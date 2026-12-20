@@ -1,6 +1,8 @@
 /* the landing: the name, then the short version in a few plain lines over the sky */
 .entity{position:relative;font-weight:500;text-decoration:none;background:linear-gradient(var(--link),var(--link)) 0 100%/100% 1px no-repeat}
 .entity:hover,.entity:focus-visible{color:var(--link)}
+/* a linked name stays whole on a line where there is room; on a phone the column is too narrow to promise that */
+@media (min-width:901px){.hero-title .sum .entity{white-space:nowrap}}
 .entity .gloss{position:absolute;left:0;bottom:calc(100% + 10px);width:max-content;max-width:280px;padding:10px 12px;background:var(--surface);border:1px solid var(--hairline);
   border-radius:var(--radius-md);color:var(--ink-muted);font:400 13px/1.45 var(--font-sign);pointer-events:none;opacity:0;transform:translateY(4px);
   transition:opacity var(--dur-2) var(--ease-out),transform var(--dur-2) var(--ease-out);box-shadow:0 18px 48px rgba(1,0,30,.55)}

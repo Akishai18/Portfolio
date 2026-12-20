@@ -5,15 +5,21 @@ import { LANDS } from '../scene/lands';
 import { S, $ } from '../state';
 import { sstep } from '../color';
 import { sky } from './shader';
+import { moonShadow, MOON_F, MOON_K } from './palette';
 
 /* the orb and its halo live in #orbsvg, in a layer of their own (it moves a little with the scroll parallax) */
-let els: { orbG: SVGGElement; orb: SVGCircleElement; orbHalo: SVGCircleElement; moonShade: SVGPathElement } | null = null;
+let els: { orbG: SVGGElement; orb: SVGCircleElement; orbHalo: SVGCircleElement; moonShade: SVGPathElement; dayMoon: SVGGElement; dmDisc: SVGCircleElement; dmMaskDisc: SVGCircleElement; dmShade: SVGPathElement } | null = null;
 export function orbEls() { if (els) return els; const orbSvg = $('orbsvg') as unknown as SVGSVGElement;
+  /* the moon by day: the pale ghost of tonight's phase, ahead of the sun along the same arc, the way a waning moon leads it
+     across the morning sky. Only its lit part shows; the rest is sky. Behind the sun, in a layer of its own */
+  const dayMoon = el('g', { class: 'layer day-moon', 'data-speed': .04 }, orbSvg), dmDefs = el('defs', {}, dayMoon), dmMask = el('mask', { id: 'dm-lit' }, dmDefs);
+  const dmMaskDisc = el('circle', { r: 30, fill: '#fff' }, dmMask), dmShade = el('path', { d: '', fill: '#000' }, dmMask);
+  const dmDisc = el('circle', { r: 30, mask: 'url(#dm-lit)', style: 'fill:color-mix(in oklab, #fff 80%, var(--sky-horizon))' }, dayMoon);
   const orbG = el('g', { class: 'layer', 'data-speed': .06 }, orbSvg);
   const og = el('radialGradient', { id: 'orbglow' }, el('defs', {}, orbSvg)); el('stop', { offset: 0, 'stop-color': 'var(--orb)', style: 'stop-opacity:var(--halo,.4)' }, og); el('stop', { offset: 1, 'stop-color': 'var(--orb)', 'stop-opacity': 0 }, og);
   const orbHalo = el('circle', { r: 200, fill: 'url(#orbglow)' }, orbG), orb = el('circle', { r: 46, fill: 'var(--orb)' }, orbG);
   const moonShade = el('path', { d: '', style: 'fill:color-mix(in oklab, var(--sky-mid) 80%, var(--orb))' }, orbG); // tonight's phase; the dark side keeps a little earthshine
-  return els = { orbG, orb, orbHalo, moonShade }; }
+  return els = { orbG, orb, orbHalo, moonShade, dayMoon, dmDisc, dmMaskDisc, dmShade }; }
 
 /* the landing's viewBox → screen: scene x 0 at its left edge, its bottom on the scene's bottom (xMidYMax slice) */
 export const slice = () => { const [x, y, w, h] = (LAND.ridges?.viewBox || '0 0 1440 900').split(/\s+/).map(Number), vb = { x, y, width: w, height: h };
@@ -24,6 +30,15 @@ export const slice = () => { const [x, y, w, h] = (LAND.ridges?.viewBox || '0 0 
 export function fitOrb() { if (!S.SW) return; const { vb, s, oy } = slice(), hd = document.getElementById('header');
   const yMin = ((hd ? hd.offsetHeight : 84) + 46 * s + 18 - oy) / s + vb.y;   /* the lowest the orb's centre may sit, in scene units */
   S.ORB_AMP = Math.max(120, Math.min(410, 650 - yMin)); }
+
+/* where the day moon sits for the hour, and how plainly it shows: it rides four and a half hours ahead of the sun, so it is
+   high in the top right through the morning and sets in the early afternoon; a thin crescent is too faint to see by day */
+export function placeDayMoon(h: number) { const { dayMoon, dmDisc, dmMaskDisc, dmShade } = orbEls(), day = h >= 6 && h <= 19.5, q = day ? (h - 6) / 13.5 + .33 : 2;
+  const a = !day || q > 1 ? 0 : .3 * sstep(6.6, 8.2, h) * (1 - sstep(.86, 1, q)) * sstep(.12, .3, MOON_K);
+  dayMoon.style.setProperty('--day-moon', a.toFixed(3)); if (!a) return;
+  const x = 660 + 760 * q, y = 650 - S.ORB_AMP * Math.pow(Math.sin(Math.PI * q), .55);
+  for (const c of [dmDisc, dmMaskDisc]) { c.setAttribute('cx', x.toFixed(1)); c.setAttribute('cy', y.toFixed(1)); }
+  dmShade.setAttribute('d', moonShadow(x, y, 30, MOON_F)); }
 
 export function orbPos(h: number) { const day = h >= 6 && h <= 19.5, p = day ? (h - 6) / 13.5 : (((h - 19.5) + 24) % 24) / 10.5, q = Math.min(1, Math.max(0, p));
   const y = 650 - S.ORB_AMP * Math.pow(Math.sin(Math.PI * q), .55);

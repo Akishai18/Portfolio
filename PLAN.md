@@ -160,3 +160,4 @@ Not done, by design or for Akishai to decide:
 - **Commit arc removed (2026-12-19).** See §3; the landing's top right is open sky now, and the sun's arc is its natural one.
 
 - **Projects trunks (2026-12-20).** When the forest is let down for the words, its trunks (drawn to y −520) were clipped at the land's top by the layers' `overflow:hidden`, leaving a band of sky above them on laptop windows. The trunk, shaft and near-tree layers now carry `tall` (`overflow:visible`); the hero still clips the screen.
+- **Landing, after the arc (2026-12-20).** Linked names in the hero's lines no longer break across lines on wide screens (`.entity{white-space:nowrap}` above 900px), so "Lab" never sits alone. The moon's daytime ghost rides the sun's arc four and a half hours ahead of it (`placeDayMoon` in `sky/orb.ts`): only its lit part, at most 30% opaque, from mid-morning until it sets in the early afternoon, fainter when the phase is thin, and only on the landing.
