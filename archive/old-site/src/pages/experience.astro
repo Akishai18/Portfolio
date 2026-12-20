@@ -1,0 +1,30 @@
+---
+import Layout from "../layouts/Layout.astro";
+import PageHeader from "../components/PageHeader.astro";
+import RoleTimeline from "../components/RoleTimeline.astro";
+import { pagesById } from "../content/pages";
+import { workExperience, leadership } from "../content/portfolio";
+
+const meta = pagesById.experience;
+---
+
+<Layout title="Experience — Akishai" description={meta.blurb}>
+  <PageHeader pageId="experience" />
+
+  <RoleTimeline label="Work" heading="Engineering roles" roles={workExperience} />
+
+  <RoleTimeline
+    label="Leadership"
+    heading="Building communities"
+    roles={leadership}
+    defaultIconScale={0.78}
+    collapsible
+    initialCount={3}
+  />
+
+  <div class="mx-auto max-w-4xl px-6 pb-32 text-center">
+    <p class="font-mono text-xs uppercase tracking-[0.3em] text-silver-500">
+      ◦ End of timeline ◦
+    </p>
+  </div>
+</Layout>

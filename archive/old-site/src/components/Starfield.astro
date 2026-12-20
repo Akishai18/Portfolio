@@ -1,0 +1,652 @@
+---
+/**
+ * Starfield — multi-layer canvas:
+ *   1. Nebula blobs   (slow drifting gold/blue gradients)
+ *   2. Back stars     (200 tiny twinkling points)
+ *   3. Constellation  (~70 connected nodes)
+ *   4. Mid stars      (110 medium twinkling points)
+ *   5. Front stars    (50 bright points + frequent shooting stars/comets)
+ *
+ * Rebuilds on every Astro page load so the animation never goes dark
+ * after a back-navigation.
+ */
+---
+
+<div class="starfield" aria-hidden="true">
+  <canvas data-layer="nebula"></canvas>
+  <canvas data-layer="back"></canvas>
+  <canvas data-layer="constellation"></canvas>
+  <canvas data-layer="mid"></canvas>
+  <canvas data-layer="front"></canvas>
+</div>
+
+<style>
+  .starfield {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .starfield canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+</style>
+
+<script>
+  type Star = { x: number; y: number; r: number; a: number; tw: number };
+  type Shot = {
+    x: number;
+    y: number;
+    vx: number;
+    vy: number;
+    life: number;
+    max: number;
+    hue: "gold" | "silver" | "warm";
+    size: number;
+  };
+  type Node = { x: number; y: number; tw: number; r: number };
+  type Nebula = { x: number; y: number; r: number; color: string; drift: number };
+  type Layer = {
+    el: HTMLCanvasElement;
+    ctx: CanvasRenderingContext2D;
+    stars: Star[];
+    speed: number;
+    size: number;
+    tint: string;
+  };
+
+  /* ------------------------------------------------------------- */
+  /* Named constellation shapes — unit coords in [0,1] x [0,1].     */
+  /* These are scaled, rotated, and placed across the viewport so   */
+  /* the bg has recognizable patterns instead of pure noise.        */
+  /* ------------------------------------------------------------- */
+  type ConstellationShape = {
+    name: string;
+    stars: Array<[number, number]>;
+    edges: Array<[number, number]>;
+  };
+
+  const SHAPES: ConstellationShape[] = [
+    {
+      // Orion — hourglass with belt
+      name: "Orion",
+      stars: [
+        [0.18, 0.08], // Betelgeuse (left shoulder)
+        [0.58, 0.04], // Bellatrix (right shoulder)
+        [0.28, 0.5], // Mintaka
+        [0.4, 0.5], // Alnilam
+        [0.5, 0.5], // Alnitak
+        [0.06, 0.96], // Saiph
+        [0.72, 0.96], // Rigel
+      ],
+      edges: [
+        [0, 2],
+        [1, 4],
+        [2, 3],
+        [3, 4],
+        [2, 5],
+        [4, 6],
+      ],
+    },
+    {
+      // Ursa Major — Big Dipper
+      name: "Ursa Major",
+      stars: [
+        [0.85, 0.05], // Dubhe
+        [0.85, 0.32], // Merak
+        [0.65, 0.42], // Phecda
+        [0.55, 0.18], // Megrez
+        [0.4, 0.28], // Alioth
+        [0.2, 0.4], // Mizar
+        [0.0, 0.55], // Alkaid
+      ],
+      edges: [
+        [0, 1],
+        [1, 2],
+        [2, 3],
+        [3, 0],
+        [3, 4],
+        [4, 5],
+        [5, 6],
+      ],
+    },
+    {
+      // Cassiopeia — W
+      name: "Cassiopeia",
+      stars: [
+        [0.0, 0.05],
+        [0.25, 0.7],
+        [0.5, 0.05],
+        [0.75, 0.7],
+        [1.0, 0.05],
+      ],
+      edges: [
+        [0, 1],
+        [1, 2],
+        [2, 3],
+        [3, 4],
+      ],
+    },
+    {
+      // Cygnus — Northern Cross
+      name: "Cygnus",
+      stars: [
+        [0.5, 0.0], // Deneb
+        [0.5, 0.45], // Sadr
+        [0.5, 1.0], // Albireo
+        [0.0, 0.45], // left wing
+        [1.0, 0.45], // right wing
+      ],
+      edges: [
+        [0, 1],
+        [1, 2],
+        [3, 1],
+        [1, 4],
+      ],
+    },
+    {
+      // Lyra — Vega + parallelogram
+      name: "Lyra",
+      stars: [
+        [0.5, 0.0], // Vega
+        [0.18, 0.45],
+        [0.82, 0.45],
+        [0.32, 1.0],
+        [0.68, 1.0],
+      ],
+      edges: [
+        [0, 1],
+        [0, 2],
+        [1, 3],
+        [2, 4],
+        [3, 4],
+      ],
+    },
+  ];
+
+  type PlacedConstellation = {
+    shape: ConstellationShape;
+    ox: number;
+    oy: number;
+    scale: number;
+    rot: number;
+    twPhase: number;
+  };
+
+  /* ------------------------------------------------------------- */
+  /* Gravitational lens math.                                       */
+  /* For each drawn pixel within LENS_RADIUS of the cursor, pull    */
+  /* its position toward the cursor by an amount that follows a     */
+  /* bell curve (peak at ~35% radius, smoothly fading to zero at    */
+  /* center and edge — no hard ring artifacts).                     */
+  /* This is applied to every star, constellation node, line        */
+  /* segment, and comet head in the canvas render loop, so the      */
+  /* space background visibly bends around the cursor.              */
+  /* ------------------------------------------------------------- */
+  const LENS_RADIUS = 360;
+  const LENS_PULL = 80;
+
+  function lensX(x: number, y: number, cx: number, cy: number): number {
+    const dx = x - cx;
+    if (dx > LENS_RADIUS || dx < -LENS_RADIUS) return x;
+    const dy = y - cy;
+    if (dy > LENS_RADIUS || dy < -LENS_RADIUS) return x;
+    const r = Math.hypot(dx, dy);
+    if (r >= LENS_RADIUS || r < 0.5) return x;
+    const t = r / LENS_RADIUS;
+    const s = Math.exp(-Math.pow((t - 0.35) / 0.32, 2)) * (1 - Math.pow(t, 4));
+    return x - (dx / r) * s * LENS_PULL;
+  }
+  function lensY(x: number, y: number, cx: number, cy: number): number {
+    const dx = x - cx;
+    if (dx > LENS_RADIUS || dx < -LENS_RADIUS) return y;
+    const dy = y - cy;
+    if (dy > LENS_RADIUS || dy < -LENS_RADIUS) return y;
+    const r = Math.hypot(dx, dy);
+    if (r >= LENS_RADIUS || r < 0.5) return y;
+    const t = r / LENS_RADIUS;
+    const s = Math.exp(-Math.pow((t - 0.35) / 0.32, 2)) * (1 - Math.pow(t, 4));
+    return y - (dy / r) * s * LENS_PULL;
+  }
+
+  /* ------------------------------------------------------------- */
+  /* Per-instance state — wrapped in factory so each setup() call  */
+  /* gets fresh closures and we can cleanly cancel.                 */
+  /* ------------------------------------------------------------- */
+
+  function createStarfield() {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    let rafId = 0;
+    let nebulaCtx: CanvasRenderingContext2D | null = null;
+    let nebulae: Nebula[] = [];
+    const starLayers: Layer[] = [];
+    let conCtx: CanvasRenderingContext2D | null = null;
+    let conNodes: Node[] = [];
+    let conLinks: Array<{ a: number; b: number; d: number }> = [];
+    let placedConstellations: PlacedConstellation[] = [];
+    let shots: Shot[] = [];
+    let nebulaPhase = 0;
+
+    const starConfigs = [
+      { sel: '[data-layer="back"]', count: 200, size: 0.55, speed: 0.012, tint: "rgba(192,197,206,0.55)" },
+      { sel: '[data-layer="mid"]', count: 110, size: 1.0, speed: 0.04, tint: "rgba(230,194,117,0.65)" },
+      { sel: '[data-layer="front"]', count: 50, size: 1.7, speed: 0.085, tint: "rgba(244,245,247,0.92)" },
+    ] as const;
+
+    function drawNebulae() {
+      if (!nebulaCtx) return;
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      nebulaCtx.clearRect(0, 0, w, h);
+      for (const n of nebulae) {
+        const grad = nebulaCtx.createRadialGradient(n.x, n.y, 0, n.x, n.y, n.r);
+        grad.addColorStop(0, n.color);
+        grad.addColorStop(1, "rgba(0,0,0,0)");
+        nebulaCtx.fillStyle = grad;
+        nebulaCtx.beginPath();
+        nebulaCtx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+        nebulaCtx.fill();
+      }
+    }
+
+    function placeNamedConstellations() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      // Pick 3 random shapes and place each in its own quadrant so they
+      // don't overlap and there's always a recognizable pattern visible.
+      const shuffled = [...SHAPES].sort(() => Math.random() - 0.5);
+      const picks = shuffled.slice(0, Math.min(3, shuffled.length));
+      const margin = 80;
+      const zones = [
+        { xMin: margin, xMax: w * 0.4, yMin: margin, yMax: h * 0.45 }, // top-left
+        { xMin: w * 0.6, xMax: w - margin, yMin: margin, yMax: h * 0.45 }, // top-right
+        { xMin: w * 0.6, xMax: w - margin, yMin: h * 0.55, yMax: h - margin }, // bottom-right
+        { xMin: margin, xMax: w * 0.4, yMin: h * 0.55, yMax: h - margin }, // bottom-left
+      ].sort(() => Math.random() - 0.5);
+
+      placedConstellations = picks.map((shape, i) => {
+        const z = zones[i % zones.length];
+        const scale = 110 + Math.random() * 110; // ~110–220px wide
+        return {
+          shape,
+          ox: z.xMin + Math.random() * (z.xMax - z.xMin),
+          oy: z.yMin + Math.random() * (z.yMax - z.yMin),
+          scale,
+          rot: (Math.random() - 0.5) * 0.4, // small tilt
+          twPhase: Math.random() * Math.PI * 2,
+        };
+      });
+    }
+
+    /** Convert a star's unit coords to world (canvas) coords for a placed constellation. */
+    function namedStarPos(p: PlacedConstellation, idx: number): [number, number] {
+      const [ux, uy] = p.shape.stars[idx];
+      // Center the unit shape on (0.5, 0.5) so rotation pivots correctly.
+      const rx = (ux - 0.5) * p.scale;
+      const ry = (uy - 0.5) * p.scale;
+      const cos = Math.cos(p.rot);
+      const sin = Math.sin(p.rot);
+      return [p.ox + rx * cos - ry * sin, p.oy + rx * sin + ry * cos];
+    }
+
+    function buildConstellation() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const COUNT = Math.min(70, Math.max(40, Math.round((w * h) / 28000)));
+      conNodes = Array.from({ length: COUNT }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: 1 + Math.random() * 1.6,
+        tw: Math.random() * Math.PI * 2,
+      }));
+
+      const MAX_DIST = Math.min(220, Math.max(140, Math.sqrt(w * h) * 0.16));
+      conLinks = [];
+      for (let i = 0; i < conNodes.length; i++) {
+        const dists: Array<{ j: number; d: number }> = [];
+        for (let j = 0; j < conNodes.length; j++) {
+          if (i === j) continue;
+          const dx = conNodes[i].x - conNodes[j].x;
+          const dy = conNodes[i].y - conNodes[j].y;
+          const d = Math.hypot(dx, dy);
+          if (d < MAX_DIST) dists.push({ j, d });
+        }
+        dists.sort((a, b) => a.d - b.d);
+        for (let k = 0; k < Math.min(2, dists.length); k++) {
+          const a = i;
+          const b = dists[k].j;
+          const key = a < b ? `${a}-${b}` : `${b}-${a}`;
+          if (!conLinks.find((l) => `${l.a}-${l.b}` === key)) {
+            conLinks.push({ a: Math.min(a, b), b: Math.max(a, b), d: dists[k].d });
+          }
+        }
+      }
+    }
+
+    function init() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+
+      const canvases = document.querySelectorAll<HTMLCanvasElement>(".starfield canvas");
+      if (canvases.length === 0) return false; // No starfield in DOM yet
+
+      canvases.forEach((c) => {
+        c.width = w * dpr;
+        c.height = h * dpr;
+        const ctx = c.getContext("2d");
+        if (ctx) {
+          ctx.setTransform(1, 0, 0, 1, 0, 0);
+          ctx.scale(dpr, dpr);
+        }
+      });
+
+      // Nebula
+      const neb = document.querySelector<HTMLCanvasElement>('[data-layer="nebula"]');
+      nebulaCtx = neb ? neb.getContext("2d") : null;
+      nebulae = [
+        { x: w * 0.18, y: h * 0.22, r: Math.max(w, h) * 0.38, color: "rgba(184,134,11,0.07)", drift: 0.02 },
+        { x: w * 0.85, y: h * 0.78, r: Math.max(w, h) * 0.45, color: "rgba(120,140,200,0.05)", drift: -0.015 },
+        { x: w * 0.55, y: h * 0.5, r: Math.max(w, h) * 0.3, color: "rgba(212,168,90,0.04)", drift: 0.025 },
+      ];
+      drawNebulae();
+
+      // Star layers
+      starLayers.length = 0;
+      for (const c of starConfigs) {
+        const el = document.querySelector(c.sel) as HTMLCanvasElement | null;
+        if (!el) continue;
+        const ctx = el.getContext("2d");
+        if (!ctx) continue;
+        const stars: Star[] = Array.from({ length: c.count }, () => ({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: c.size * (0.55 + Math.random() * 0.7),
+          a: 0.4 + Math.random() * 0.6,
+          tw: Math.random() * Math.PI * 2,
+        }));
+        starLayers.push({ el, ctx, stars, speed: c.speed, size: c.size, tint: c.tint });
+      }
+
+      // Constellation
+      const con = document.querySelector<HTMLCanvasElement>('[data-layer="constellation"]');
+      conCtx = con ? con.getContext("2d") : null;
+      buildConstellation();
+      placeNamedConstellations();
+      shots = [];
+      return true;
+    }
+
+    function maybeShootingStar() {
+      if (reduce) return;
+      if (Math.random() < 0.008 && shots.length < 4) {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        const fromLeft = Math.random() < 0.6;
+        const startX = fromLeft ? Math.random() * w * 0.4 : w - Math.random() * w * 0.4;
+        const startY = Math.random() * h * 0.5;
+        const angle = fromLeft
+          ? 0.18 + Math.random() * 0.35
+          : Math.PI - 0.18 - Math.random() * 0.35;
+        const speed = 6 + Math.random() * 6;
+        const hueRoll = Math.random();
+        const hue: Shot["hue"] = hueRoll < 0.5 ? "gold" : hueRoll < 0.85 ? "silver" : "warm";
+        shots.push({
+          x: startX,
+          y: startY,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          life: 0,
+          max: 70 + Math.random() * 60,
+          hue,
+          size: 1.2 + Math.random() * 1.2,
+        });
+      }
+    }
+
+    function shotColor(hue: Shot["hue"], alpha: number): string {
+      if (hue === "gold") return `rgba(230,194,117,${alpha})`;
+      if (hue === "silver") return `rgba(244,245,247,${alpha})`;
+      return `rgba(255,200,140,${alpha})`;
+    }
+
+    function frame() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+
+      // Read current cursor position published by Cursor.tsx; default to
+      // very-far-away so when the cursor is absent (e.g. touch device,
+      // off-screen) the lens contributes nothing.
+      const W = window as Window & { __cursorX?: number; __cursorY?: number };
+      const cx = W.__cursorX ?? -10000;
+      const cy = W.__cursorY ?? -10000;
+
+      if (!reduce) {
+        nebulaPhase += 0.005;
+        if (Math.round(nebulaPhase * 60) % 8 === 0) {
+          for (const n of nebulae) {
+            n.x += Math.cos(nebulaPhase + n.drift) * 0.15 * n.drift;
+            n.y += Math.sin(nebulaPhase * 0.7) * 0.1 * n.drift;
+          }
+          drawNebulae();
+        }
+      }
+
+      // ── Stars: lens each star's draw position toward the cursor ──
+      for (const L of starLayers) {
+        L.ctx.clearRect(0, 0, w, h);
+        L.ctx.fillStyle = L.tint;
+        for (const s of L.stars) {
+          if (!reduce) {
+            s.x -= L.speed;
+            s.tw += 0.012 + L.speed * 0.05;
+            if (s.x < -2) s.x = w + 2;
+          }
+          const flicker = reduce ? 1 : 0.55 + 0.45 * Math.sin(s.tw);
+          L.ctx.globalAlpha = s.a * flicker;
+          L.ctx.beginPath();
+          L.ctx.arc(lensX(s.x, s.y, cx, cy), lensY(s.x, s.y, cx, cy), s.r, 0, Math.PI * 2);
+          L.ctx.fill();
+        }
+        L.ctx.globalAlpha = 1;
+      }
+
+      // ── Constellation: each line is sub-segmented so it visibly BENDS
+      //    when it crosses the lens, and node positions are lensed too. ──
+      if (conCtx) {
+        conCtx.clearRect(0, 0, w, h);
+        if (!reduce) {
+          for (const n of conNodes) n.tw += 0.008;
+        }
+        conCtx.lineWidth = 0.6;
+        const SEG = 8; // sub-segments per line — more = smoother bend
+        for (const link of conLinks) {
+          const a = conNodes[link.a];
+          const b = conNodes[link.b];
+          if (!a || !b) continue;
+          const fade = 1 - link.d / 220;
+          const pulse = reduce ? 0.5 : 0.4 + Math.sin(a.tw + b.tw) * 0.18;
+          const alpha = Math.max(0.03, 0.16 * fade * pulse);
+          conCtx.strokeStyle = `rgba(184,134,11,${alpha})`;
+          conCtx.beginPath();
+          for (let i = 0; i <= SEG; i++) {
+            const t = i / SEG;
+            const px = a.x + (b.x - a.x) * t;
+            const py = a.y + (b.y - a.y) * t;
+            const lx = lensX(px, py, cx, cy);
+            const ly = lensY(px, py, cx, cy);
+            if (i === 0) conCtx.moveTo(lx, ly);
+            else conCtx.lineTo(lx, ly);
+          }
+          conCtx.stroke();
+        }
+        for (const n of conNodes) {
+          const flicker = reduce ? 1 : 0.6 + 0.4 * Math.sin(n.tw);
+          conCtx.fillStyle = `rgba(212,168,90,${0.55 * flicker})`;
+          conCtx.beginPath();
+          conCtx.arc(lensX(n.x, n.y, cx, cy), lensY(n.x, n.y, cx, cy), n.r, 0, Math.PI * 2);
+          conCtx.fill();
+        }
+
+        // ── Named constellations (Orion, Big Dipper, …) ──
+        // Drawn slightly brighter than the procedural network so the
+        // patterns read clearly. Edges are sub-segmented + lensed so they
+        // bend around the cursor; star halos + labels lens too.
+        for (const pc of placedConstellations) {
+          if (!reduce) pc.twPhase += 0.006;
+          const breath = reduce ? 1 : 0.85 + 0.15 * Math.sin(pc.twPhase);
+
+          // Edges
+          conCtx.lineWidth = 0.9;
+          conCtx.strokeStyle = `rgba(212,168,90,${0.26 * breath})`;
+          for (const [a, b] of pc.shape.edges) {
+            const pa = namedStarPos(pc, a);
+            const pb = namedStarPos(pc, b);
+            conCtx.beginPath();
+            for (let i = 0; i <= SEG; i++) {
+              const t = i / SEG;
+              const px = pa[0] + (pb[0] - pa[0]) * t;
+              const py = pa[1] + (pb[1] - pa[1]) * t;
+              const lx = lensX(px, py, cx, cy);
+              const ly = lensY(px, py, cx, cy);
+              if (i === 0) conCtx.moveTo(lx, ly);
+              else conCtx.lineTo(lx, ly);
+            }
+            conCtx.stroke();
+          }
+
+          // Stars + halos
+          for (let i = 0; i < pc.shape.stars.length; i++) {
+            const [sx, sy] = namedStarPos(pc, i);
+            const lx = lensX(sx, sy, cx, cy);
+            const ly = lensY(sx, sy, cx, cy);
+            const flicker = reduce ? 1 : 0.7 + 0.3 * Math.sin(pc.twPhase + i * 0.7);
+            // Outer halo
+            conCtx.fillStyle = `rgba(212,168,90,${0.22 * flicker})`;
+            conCtx.beginPath();
+            conCtx.arc(lx, ly, 4.2, 0, Math.PI * 2);
+            conCtx.fill();
+            // Bright core
+            conCtx.fillStyle = `rgba(248,232,180,${0.95 * flicker})`;
+            conCtx.beginPath();
+            conCtx.arc(lx, ly, 1.7, 0, Math.PI * 2);
+            conCtx.fill();
+          }
+
+          // Faint mono label, lensed alongside the figure
+          if (pc.shape.name) {
+            const labelX = pc.ox - pc.scale * 0.5 + 2;
+            const labelY = pc.oy + pc.scale * 0.6;
+            conCtx.font = "9px ui-monospace, SFMono-Regular, Menlo, monospace";
+            conCtx.fillStyle = `rgba(212,168,90,${0.32 * breath})`;
+            conCtx.fillText(
+              `◦ ${pc.shape.name.toUpperCase()}`,
+              lensX(labelX, labelY, cx, cy),
+              lensY(labelX, labelY, cx, cy),
+            );
+          }
+        }
+      }
+
+      // ── Comets: lens the head and tail so they curve through the lens ──
+      const front = starLayers[2];
+      if (front) {
+        maybeShootingStar();
+        shots = shots.filter(
+          (s) => s.life < s.max && s.x < w + 100 && s.x > -100 && s.y < h + 100 && s.y > -100,
+        );
+        for (const s of shots) {
+          s.x += s.vx;
+          s.y += s.vy;
+          s.life++;
+          const alpha = 1 - s.life / s.max;
+          const tailLen = 14;
+          const tailEndX = s.x - s.vx * tailLen;
+          const tailEndY = s.y - s.vy * tailLen;
+          const hx = lensX(s.x, s.y, cx, cy);
+          const hy = lensY(s.x, s.y, cx, cy);
+          const tx = lensX(tailEndX, tailEndY, cx, cy);
+          const ty = lensY(tailEndX, tailEndY, cx, cy);
+          const grad = front.ctx.createLinearGradient(hx, hy, tx, ty);
+          grad.addColorStop(0, shotColor(s.hue, alpha));
+          grad.addColorStop(0.6, shotColor(s.hue, alpha * 0.4));
+          grad.addColorStop(1, shotColor(s.hue, 0));
+          front.ctx.strokeStyle = grad;
+          front.ctx.lineWidth = s.size;
+          front.ctx.lineCap = "round";
+          front.ctx.beginPath();
+          front.ctx.moveTo(hx, hy);
+          front.ctx.lineTo(tx, ty);
+          front.ctx.stroke();
+          front.ctx.fillStyle = shotColor(s.hue, alpha);
+          front.ctx.beginPath();
+          front.ctx.arc(hx, hy, s.size * 1.1, 0, Math.PI * 2);
+          front.ctx.fill();
+        }
+      }
+
+      rafId = requestAnimationFrame(frame);
+    }
+
+    function start() {
+      if (rafId) cancelAnimationFrame(rafId);
+      const ok = init();
+      if (!ok) return false;
+      rafId = requestAnimationFrame(frame);
+      return true;
+    }
+
+    function stop() {
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
+
+    return { start, stop };
+  }
+
+  /* ------------------------------------------------------------- */
+  /* Lifecycle                                                     */
+  /* Cancel any prior instance on every script execution + every   */
+  /* astro:page-load. Always start a fresh one bound to the        */
+  /* current DOM.                                                   */
+  /* ------------------------------------------------------------- */
+
+  type Win = typeof window & {
+    __starfieldStop?: () => void;
+    __starfieldInited?: boolean;
+  };
+  const W = window as Win;
+
+  function setupStarfield() {
+    W.__starfieldStop?.();
+    const inst = createStarfield();
+    // Retry briefly in case canvases haven't been parsed yet
+    if (!inst.start()) {
+      let attempts = 0;
+      const id = window.setInterval(() => {
+        attempts++;
+        if (inst.start() || attempts > 10) window.clearInterval(id);
+      }, 50);
+    }
+    W.__starfieldStop = inst.stop;
+  }
+
+  // Run immediately (script execution)
+  setupStarfield();
+
+  // Set up global listeners exactly once across script re-executions
+  if (!W.__starfieldInited) {
+    W.__starfieldInited = true;
+    document.addEventListener("astro:page-load", () => setupStarfield());
+    let resizeT: number | undefined;
+    window.addEventListener("resize", () => {
+      if (resizeT) window.clearTimeout(resizeT);
+      resizeT = window.setTimeout(() => setupStarfield(), 150);
+    });
+  }
+</script>
