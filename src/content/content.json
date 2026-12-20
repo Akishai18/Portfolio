@@ -374,7 +374,7 @@
         "summary": "Won Hack the North 2026 with Squawk, an AI copilot for air traffic controllers. It listens to both sides of the radio, catches when a pilot reads an instruction back wrong, and checks on radar that the plane does what it said. I fine-tuned Whisper on a Baseten H100 with 21,000+ real tower clips, served it at 0.3 s, and built a planner that replans 50+ aircraft in under 200 ms.",
         "figures": [
           {
-            "value": "1st",
+            "value": "Won",
             "caption": "Hack the North 2026"
           },
           {
