@@ -1,0 +1,40 @@
+/* ── the inner pages: each a full-viewport scroll container over its own land ── */
+.pg{position:absolute;inset:0;z-index:3;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;visibility:hidden;opacity:0;
+  color:var(--pg-ink,var(--ink));transition:color .8s var(--ease-out);
+  --fade-t:84px;-webkit-mask-image:linear-gradient(to bottom,transparent 0,transparent calc(var(--fade-t) - 40px),#000 var(--fade-t),#000 calc(100% - var(--fade-b,22%)),transparent calc(100% - var(--fade-b,22%) + 120px));
+  mask-image:linear-gradient(to bottom,transparent 0,transparent calc(var(--fade-t) - 40px),#000 var(--fade-t),#000 calc(100% - var(--fade-b,22%)),transparent calc(100% - var(--fade-b,22%) + 120px))}
+.pg::-webkit-scrollbar{display:none}
+/* at dawn and dusk the sky behind the words is mid-tone, too dark for dark ink and too light for light. A wide, soft haze
+   gathers over the part of the sky the words sit on then, light under dark ink or dark under light, only as strong as they need;
+   the rest of the day there is none. It's the page's own background, so it stays put while the words scroll over it */
+@property --haze-a{syntax:'<number>';inherits:true;initial-value:0}
+#page-work,#page-projects,#page-about{background:radial-gradient(ellipse 80% 90% at 44% 40%,rgb(var(--haze-rgb,255 244 236) / var(--haze-a)) 0,rgb(var(--haze-rgb,255 244 236) / var(--haze-a)) 42%,rgb(var(--haze-rgb,255 244 236) / calc(var(--haze-a) * .5)) 64%,transparent 88%);
+  transition:--haze-a 1.4s var(--ease-out),color .8s var(--ease-out)}
+/* the big names take a soft glow of their own on those mid-tone skies */
+.pg [data-ink=dark] .pw-dorg,.pg [data-ink=dark] .pp-name{text-shadow:0 0 18px rgb(255 244 236 / calc(.7 * var(--ink-boost,0)))}
+.pg [data-ink=light] .pw-dorg,.pg [data-ink=light] .pp-name{text-shadow:0 0 18px rgb(20 6 32 / calc(.7 * var(--ink-boost,0)))}
+.pg [data-ink]:not(.pp-info):not(.pw-detail){transition:color .6s var(--ease-out)}
+.pg [data-ink=light]{color:#f4f1fb;text-shadow:0 0 14px rgb(20 6 32 / calc(.5 + .3 * var(--ink-boost,0))),0 0 3px rgb(20 6 32 / calc(.38 + .4 * var(--ink-boost,0))),0 0 1px rgb(20 6 32 / calc(.75 * var(--ink-boost,0)))}
+.pg [data-ink=dark]{color:#2b0b27;text-shadow:0 0 14px rgb(255 244 236 / calc(.6 + .32 * var(--ink-boost,0))),0 0 3px rgb(255 244 236 / calc(.42 + .45 * var(--ink-boost,0))),0 0 1px rgb(255 244 236 / calc(.8 * var(--ink-boost,0)))}
+.pg .pw-title,.pg .pw-dorg{text-shadow:none}
+.pw{width:min(1000px,calc(100% - 2 * max(var(--gutter),14.5vw)));margin:0 auto;padding:clamp(92px,12.5vh,128px) 0 34vh}
+.pw-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px 48px;flex-wrap:wrap}
+.pw-head::after{content:"";flex:1 0 100%;height:2px;border-radius:1px;background:var(--rule);margin-top:4px}
+.pw-title{margin:0 0 -.05em calc(-.01em);font-size:clamp(64px,min(7.4vw,11vh),108px)}
+.pw-lead{margin:0 0 .5em;max-width:27ch;font:400 clamp(16px,1.25vw,19px)/1.42 var(--font-read);text-align:right;text-wrap:balance}
+
+/* the tag at the foot of a page while you push on past its end */
+.next-tag{position:fixed;left:50%;bottom:26px;z-index:60;display:grid;justify-items:center;gap:9px;padding:10px 16px 11px;border-radius:12px;background:rgb(28 11 36 / .82);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  color:#f4f1fb;font:600 13px/1 var(--font-sign);box-shadow:0 10px 24px rgba(1,0,20,.3);pointer-events:none;opacity:0;translate:-50% 10px;transition:opacity .22s ease,translate .3s var(--ease-out)}
+.next-tag.on{opacity:1;translate:-50% 0}
+.next-tag i{position:relative;display:block;width:100%;min-width:132px;height:2px;border-radius:1px;background:rgb(244 241 251 / .22);overflow:hidden}
+.next-tag i::after{content:"";position:absolute;inset:0;background:var(--fill,#ff6b3d);transform-origin:0 50%;transform:scaleX(var(--p,0));transition:transform .12s linear}
+@media (prefers-reduced-motion:reduce){.next-tag,.next-tag i::after{transition:none}}
+
+@media (max-width:900px){
+  .pg{--fade-t:118px}
+  .pw{padding-top:132px}
+}
+@media (max-width:560px){
+  .pw-head{display:block}.pw-lead{text-align:left;margin-top:14px}
+}

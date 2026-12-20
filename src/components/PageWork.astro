@@ -1,0 +1,32 @@
+---
+/* Work: the places down the right, newest first; the list down the left stays put and marks the one you're reading.
+   Structure, classes and ids match the reference markup; pages/work.ts and ui/drawers.ts depend on them. */
+import { content } from '@/lib/content';
+import Plate from '@/components/Plate.astro';
+import Chevron from '@/components/icons/Chevron.astro';
+
+const { work } = content;
+/* the drawer button's two words are UI chrome, not copy */
+const labels = { more: 'What I did', less: 'Less' };
+---
+<section class="pg" id="page-work" data-page="work" aria-labelledby="pw-title">
+  <div class="pw">
+    <header class="pw-head" data-zone="head"><h1 class="pw-title t-poster worn" id="pw-title" tabindex="-1">{work.title}</h1></header>
+    <div class="pw-body">
+      <nav class="pw-index" data-zone="body" aria-label="Places"><ul role="list">{work.index.map((it, i) => { const role = work.roles[i]; return (<li><a class="pw-tab" href={`#pwd-${role.id}`} data-stop={role.id} aria-current={i === 0 ? 'true' : undefined}><span class="pw-org">{it.org}</span><span class="pw-yr">{it.year}</span></a></li>); })}</ul></nav>
+      <div class="pw-col">
+        {work.roles.map((r, i) => (
+        <div class:list={['pw-entry', { on: i === 0 }]} data-id={r.id} data-fit={i === 0 || undefined}>
+          <article class="pw-detail" data-zone="body" id={`pwd-${r.id}`} aria-labelledby={`pwh-${r.id}`}>
+            <div class="pw-dhead"><h2 class="pw-dorg t-poster" id={`pwh-${r.id}`}>{r.org}</h2><p class="pw-role">{r.role}</p></div>
+            <p class="pw-meta"><Plate id={r.id} brand={r.brand_color} />{r.meta.map((m) => <span>{m}</span>)}</p>
+            <p class="pw-brief">{r.summary}</p>
+            <div class="pw-foot"><p class="pw-stack">{r.tags.map((t) => <span>{t}</span>)}</p>{r.bullets.length > 0 && (<button class="pw-open" type="button" aria-expanded="false" aria-controls={`pwm-${r.id}`}><span class="lbl"><span class="more">{labels.more}</span><span class="less" aria-hidden="true">{labels.less}</span></span><Chevron /></button>)}
+            {r.bullets.length > 0 && (<div class="pw-more" id={`pwm-${r.id}`} hidden>{r.lede ? (<div class="pw-in"><p class="pw-lede">{r.lede}</p><ul>{r.bullets.map((b) => <li>{b}</li>)}</ul></div>) : (<ul>{r.bullets.map((b) => <li>{b}</li>)}</ul>)}</div>)}</div>
+          </article>
+        </div>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>

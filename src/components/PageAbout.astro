@@ -1,0 +1,46 @@
+---
+/* About: the words on the sky to the left; the trailhead sign planted on the lakeshore to the right, the photos and the
+   three trail posters pinned to it. Structure, classes and ids match the reference markup; pages/about.ts, ui/viewer.ts
+   and ui/posters.ts depend on them. */
+import { content, media } from '@/lib/content';
+import CopyButton from '@/components/icons/CopyButton.astro';
+import GitHub from '@/components/icons/GitHub.astro';
+import LinkedIn from '@/components/icons/LinkedIn.astro';
+import Resume from '@/components/icons/Resume.astro';
+import X from '@/components/icons/X.astro';
+
+const { about } = content;
+const hello = about.say_hello;
+const [user, domain] = hello.email.split('@');
+const icons: Record<string, any> = { LinkedIn, GitHub, 'Résumé': Resume, X };
+const [portrait, ...small] = about.lately;
+/* the polaroids' tilt on the board, and where each sits in the grid */
+const SMALL: [string, string][] = [['-1.1deg', 'a'], ['0.8deg', 'b'], ['0.6deg', 'c'], ['-0.9deg', 'd']];
+const POSTER: [string, string][] = [['-0.7deg', 'e'], ['0.6deg', 'f'], ['-0.5deg', 'g']];
+---
+<section class="pg" id="page-about" data-page="about" aria-labelledby="ab-title">
+  <div class="pw">
+    <header class="pw-head" data-zone="head"><h1 class="pw-title t-poster worn" id="ab-title" tabindex="-1">{about.title}</h1></header>
+    <div class="ab-grid">
+      <div class="ab-words" data-fit>
+        <div data-zone="body"><h2 class="ab-hi">{about.greeting}</h2><p class="ab-bio">{about.bio}</p>
+        <dl class="ab-notes">{about.notes.map((n) => (<div><dt>{n.label}</dt><dd>{n.text}</dd></div>))}</dl></div>
+        <div class="ab-hello" data-zone="body"><p class="ab-lead"><strong class="ab-hello-h">{hello.heading}</strong> {hello.lead}</p><div class="ab-row"><p class="ab-mail"><a href={`mailto:${hello.email}`}>{user}@<wbr />{domain}</a><CopyButton value={hello.email} class="ab-copy" /></p><p class="ab-links">{hello.links.map((l) => { const Icon = icons[l.label]; return (<a class="ab-link" href={l.href} target="_blank" rel="noopener" title={l.label}><Icon /><span>{l.label}</span></a>); })}</p></div></div>
+      </div>
+      <div class="kiosk" aria-label="The trailhead">
+        <div class="k-box">
+          <div class="k-head" aria-hidden="true"><span class="k-head-t">{about.sign.title}</span><span class="k-head-s">{about.sign.subtitle}</span></div>
+          <div class="k-board">
+            <figure class="k-ph open-print k-portrait" tabindex="0" role="button" style="--r:-0.6deg;grid-area:pt"><div class="ph"><img src={media(portrait.image)} alt={portrait.alt} loading="lazy" decoding="async"></div><span class="k-cap" aria-hidden="true">{portrait.handwritten_caption}</span><figcaption class="k-full">{portrait.caption_when_opened}</figcaption></figure>
+            <p class="k-plq k-plq-l">{about.sign.sections[0]}</p>
+            {small.map((ph, i) => (<figure class="k-ph open-print k-small" tabindex="0" role="button" style={`--r:${SMALL[i][0]};grid-area:${SMALL[i][1]}`}><div class="ph"><img src={media(ph.image)} alt={ph.alt} loading="lazy" decoding="async"></div><span class="k-cap" aria-hidden="true">{ph.handwritten_caption}</span><figcaption class="k-full">{ph.caption_when_opened}</figcaption></figure>))}
+            <p class="k-plq k-plq-t"><span>{about.sign.sections[1]}</span><svg class="k-arr" viewBox="0 0 30 12" aria-hidden="true"><path d="M1 6.5C8 5 16 7 27 6M21 1.5 27.5 6 21 10.5"/></svg></p>
+            {about.trails_posters.map((t, i) => (<a class="poster k-poster" href={`#/${t.page}`} data-go={t.page} data-trail={t.page} aria-label={t.label} style={`--r:${POSTER[i][0]};grid-area:${POSTER[i][1]}`}><svg viewBox="0 0 300 400" data-scene={t.page} data-what={t.what} data-stops={t.stops} aria-hidden="true"></svg></a>))}
+            <i class="k-glass" aria-hidden="true"></i>
+          </div>
+          <i class="k-post l" aria-hidden="true"></i><i class="k-post r" aria-hidden="true"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

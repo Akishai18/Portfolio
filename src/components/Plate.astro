@@ -1,0 +1,15 @@
+---
+/* an employer's enamel plate, bolted beside its dates: the brand's colour seen in the hour's light, the mark cut from its logo.
+   North P&D's brand is dark on white, so its plate is light; the U of T crest is a PNG mask (see the .crest-mk rule). */
+import Amd from '@/components/logos/Amd.astro';
+import QuantifiedHealth from '@/components/logos/QuantifiedHealth.astro';
+import Nvestiv from '@/components/logos/Nvestiv.astro';
+import NorthPD from '@/components/logos/NorthPD.astro';
+
+interface Props { id: string; brand: string }
+const { id, brand } = Astro.props;
+const logos: Record<string, any> = { amd: Amd, qh: QuantifiedHealth, nvestiv: Nvestiv, north: NorthPD };
+const Logo = logos[id];
+const cls = id === 'north' ? 'plate light' : id === 'shoichet' ? 'plate crest' : 'plate';
+---
+<i class={cls} style={`--brand:${brand}`} aria-hidden="true">{id === 'shoichet' ? <b class="crest-mk"></b> : Logo && <Logo />}</i>

@@ -1,0 +1,83 @@
+/* the landing: the name, then the short version in a few plain lines over the sky */
+.entity{position:relative;font-weight:500;text-decoration:none;background:linear-gradient(var(--link),var(--link)) 0 100%/100% 1px no-repeat}
+.entity:hover,.entity:focus-visible{color:var(--link)}
+/* a linked name stays whole on a line where there is room; on a phone the column is too narrow to promise that */
+@media (min-width:901px){.hero-title .sum .entity{white-space:nowrap}}
+.entity .gloss{position:absolute;left:0;bottom:calc(100% + 10px);width:max-content;max-width:280px;padding:10px 12px;background:var(--surface);border:1px solid var(--hairline);
+  border-radius:var(--radius-md);color:var(--ink-muted);font:400 13px/1.45 var(--font-sign);pointer-events:none;opacity:0;transform:translateY(4px);
+  transition:opacity var(--dur-2) var(--ease-out),transform var(--dur-2) var(--ease-out);box-shadow:0 18px 48px rgba(1,0,30,.55)}
+.entity .gloss b{display:block;color:var(--ink);font-weight:600;margin-bottom:2px}
+.entity:hover .gloss,.entity:focus-visible .gloss{opacity:1;transform:none}
+/* small text over the sky: each piece takes whichever ink reads best on the sky right behind it, plus a soft halo in the other ink */
+[data-sky][data-ink=light]:not(h1){text-shadow:0 0 12px rgba(20,6,32,.56),0 0 2px rgba(20,6,32,.4)}
+[data-sky][data-ink=dark]:not(h1){text-shadow:0 0 12px rgba(255,244,236,.66),0 0 2px rgba(255,244,236,.45)}
+.hero-title .sum p[data-ink=light]{text-shadow:0 0 16px rgba(20,6,32,.6),0 0 4px rgba(20,6,32,.42),0 1px 1px rgba(20,6,32,.3)}
+
+/* the name floats in the sky like a poster title; its colour flips light/dark with the sky behind it */
+.hero-title{position:absolute;left:var(--gutter);top:clamp(76px,11vh,140px);z-index:2;display:grid;justify-items:center;width:max-content;min-width:min(30rem,42vw);color:var(--sky-ink,var(--ink));transition:color .6s var(--ease-out)}
+.hero-title .t-name{font-size:clamp(88px,min(13.6vw,19vh),206px);margin:0 calc(-1 * var(--poster-track)) 0 0}
+.hero-title .kicker{margin:0 0 .9em;padding-left:.32em;font-size:clamp(11px,.95vw,14px)}
+.hero-title .sub{margin:1.05em 0 0;width:100%;font-size:clamp(11px,.95vw,14px)}
+/* the tagline: the poster's line under the title, as wide as the name and centred on it; its ink follows the sky like the name's */
+.hero-title .tag{width:0;min-width:100%;margin:1.4em 0 0;font:400 clamp(17px,min(1.3vw,2.6vh),23px)/1.42 var(--font-read);text-align:center;text-wrap:balance}
+.hero-title .tag .entity{font-weight:400}
+/* the landing: the name, then the short version in a few plain lines over the sky. Left-aligned, a measure that reads,
+   and each line takes its own ink from the sky behind it */
+.hero-title{display:block;justify-items:normal;width:min(29em,calc(52vw - var(--gutter)));min-width:0;top:clamp(84px,12vh,150px);font-size:clamp(17px,min(1.22vw,2.35vh),29px)}
+/* the postcard: a hand-written greeting resting on the poster name, the way old "Greetings from" cards put script
+   over block letters. Inside .hero-head 1em is the name's size, so the greeting and the rule keep their proportions */
+.hero-head{position:relative;display:block;margin:0 0 .26em;font-size:clamp(72px,min(8.2vw,13.4vh),206px)}
+.hero-head .hey{position:relative;z-index:1;width:max-content;margin:0 0 -.15em .03em;font:400 .43em/1 "Nothing You Could Do",cursive;letter-spacing:.015em;
+  -webkit-text-stroke:.016em currentColor;paint-order:stroke;transform:rotate(-7deg);transform-origin:0 100%;
+  color:var(--hey-ink,var(--rule))!important;transition:color .8s var(--ease-out);
+  -webkit-mask-image:linear-gradient(90deg,#000 42%,transparent 58%);mask-image:linear-gradient(90deg,#000 42%,transparent 58%);-webkit-mask-size:260% 100%;mask-size:260% 100%;-webkit-mask-position:0 0;mask-position:0 0}
+.hero-head::after{content:"";display:block;height:2px;margin-top:.17em;border-radius:1px;background:color-mix(in oklab,var(--hey-ink,var(--rule)) 45%,var(--rule));transition:background-color .8s var(--ease-out);transform-origin:0 50%}
+.hero-title .t-name{font-size:1em;margin:0 calc(-1 * var(--poster-track)) 0 0;text-align:left;line-height:.86}
+/* the name answers the pointer: each letter is its own box, so it can lift and lean */
+.t-name.lives .ch{display:inline-block;transform-origin:50% 92%}
+/* on load: the rule draws across, the greeting writes itself in, then the lines come up */
+@keyframes hey-write{from{-webkit-mask-position:100% 0;mask-position:100% 0}to{-webkit-mask-position:0 0;mask-position:0 0}}
+@keyframes rule-draw{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.loading .hero-head .hey{-webkit-mask-position:100% 0;mask-position:100% 0}.loading .hero-head::after{transform:scaleX(0)}
+body:not(.loading) .hero-head::after{animation:rule-draw 1s cubic-bezier(.6,.05,.25,1) .5s both}
+body:not(.loading) .hero-head .hey{animation:hey-write 1.35s cubic-bezier(.5,.1,.45,1) .85s both}
+@media (prefers-reduced-motion:reduce){body:not(.loading) .hero-head .hey,body:not(.loading) .hero-head::after{animation:none}}
+.hero-title .sum{display:grid;gap:.5em;font:400 1.04em/1.45 var(--font-sign)}
+.hero-title .sum p{margin:0;text-wrap:pretty;transition:color .6s var(--ease-out),opacity 700ms var(--ease-out),transform 700ms var(--ease-out)}
+.hero-title .sum .entity{font-weight:600;background-image:linear-gradient(color-mix(in srgb,currentColor 30%,transparent),color-mix(in srgb,currentColor 30%,transparent))}
+.hero-title .sum .entity:hover,.hero-title .sum .entity:focus-visible{color:inherit;background-image:linear-gradient(var(--rule),var(--rule))}
+.loading .hero-title .sum p{opacity:0;transform:translateY(6px)}
+.hero-title .sum p:nth-child(1){transition-delay:1.2s}.hero-title .sum p:nth-child(2){transition-delay:1.28s}.hero-title .sum p:nth-child(3){transition-delay:1.36s}
+.hero-title .sum p:nth-child(4){transition-delay:1.44s}.hero-title .sum p:nth-child(5){transition-delay:1.52s}
+/* the links under the summary: thin sighting rings like the cursor's, inked like the words above, the ring taking the
+   greeting's orange when pointed at, and the name of each showing beneath it */
+.hero-links{display:flex;flex-wrap:wrap;gap:14px;margin-top:1.5em;transition:color .6s var(--ease-out),opacity 700ms var(--ease-out) 1.66s,transform 700ms var(--ease-out) 1.66s}
+.loading .hero-links{opacity:0;transform:translateY(6px)}
+.hl{position:relative;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;color:inherit;text-decoration:none;
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 42%,transparent);transition:box-shadow var(--dur-2),background var(--dur-2),transform .45s cubic-bezier(.34,1.6,.5,1)}
+.hl svg{width:19px;height:19px;overflow:visible}
+.hero-links[data-ink=light] .hl{background:rgba(20,6,32,.16)}
+.hero-links[data-ink=light] .hl svg{filter:drop-shadow(0 0 6px rgba(20,6,32,.45))}
+.hero-links[data-ink=dark] .hl{background:rgba(255,248,236,.18)}
+.hl::after{content:attr(data-label);position:absolute;top:calc(100% + 8px);left:50%;transform:translate(-50%,-3px);font:500 12px/1 var(--font-sign);letter-spacing:.04em;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity var(--dur-2),transform var(--dur-2)}
+.hero-links[data-ink=light] .hl::after{text-shadow:0 0 8px rgba(20,6,32,.7)}
+.hl:hover,.hl:focus-visible{box-shadow:inset 0 0 0 1.5px var(--hey-ink,var(--rule));transform:translateY(-3px)}
+.hl:hover::after,.hl:focus-visible::after{opacity:1;transform:translate(-50%,0)}
+.hl:focus-visible{outline:2px solid var(--hey-ink,var(--rule));outline-offset:3px}
+.hl[href="#"]{cursor:default}
+@media (prefers-reduced-motion:reduce){.hl{transition:box-shadow var(--dur-2)}.hl:hover{transform:none}}
+@media (max-width:700px){.hero-links{gap:10px;margin-top:1.2em}.hl{width:42px;height:42px}.hl svg{width:18px;height:18px}}
+/* short laptop screens: a little tighter, so the summary stays over the sky */
+@media (max-height:820px) and (min-width:1101px){.hero-title{top:clamp(78px,11vh,96px)}.hero-head{margin-bottom:.2em}.hero-title .sum{gap:.4em;line-height:1.42}.hero-links{margin-top:1.1em}.hl{width:42px;height:42px}}
+.hero-title{transition:opacity 700ms var(--ease-out),transform 700ms var(--ease-out)}
+.loading .hero-title,.loading .hero-title .tag{opacity:0;transform:translateY(8px)}
+.hero-title .tag{transition:opacity 700ms var(--ease-out) 1.8s,transform 700ms var(--ease-out) 1.8s,color .6s var(--ease-out)}
+.hero-title{transition-delay:.35s}
+
+/* the discs sit on the nav's glass, so the pair always reads whatever the sky */
+.hero-links .hl{background:color-mix(in srgb,var(--sky-ink-bg) 58%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:var(--sky-ink);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--sky-ink) 20%,transparent)}
+.hero-links .hl svg{filter:none}
+.hero-links .hl:hover,.hero-links .hl:focus-visible{box-shadow:inset 0 0 0 1.5px var(--hey-ink,var(--rule))}
+.hero-links .hl::after{padding:5px 8px;border-radius:6px;background:color-mix(in srgb,var(--sky-ink-bg) 72%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);text-shadow:none!important}
+
+/* away from home the arc's labels go with it */

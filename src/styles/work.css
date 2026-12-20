@@ -1,0 +1,89 @@
+/* each employer's plate, bolted to its board the way a trail's keeper marks its signs. The enamel is the company's own colour
+   seen in the hour's light; the mark is cut from their logo. North P&D's brand is dark on white, so its plate is light */
+.plate{display:block;position:relative;margin:0 0 14px;padding:11px 19px;border-radius:7px;line-height:0;
+  --enamel:color-mix(in oklab,color-mix(in oklab,var(--brand) 46%,var(--sign)) 88%,#000);color:color-mix(in oklab,var(--print) 88%,var(--sign-ink));
+  background:radial-gradient(120% 120% at 20% 0,color-mix(in srgb,#fff 14%,transparent),transparent 60%),var(--enamel);
+  box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--print) 22%,transparent),inset 0 -2px 0 color-mix(in srgb,#000 22%,transparent),0 2px 0 color-mix(in oklab,var(--sign) 55%,#000),0 6px 12px color-mix(in srgb,var(--shade) 45%,transparent)}
+.plate svg{display:block;overflow:visible}.plate .mk{fill:currentColor}
+.plate::before,.plate::after{content:"";position:absolute;top:50%;width:5px;height:5px;margin-top:-2.5px;border-radius:50%;background:color-mix(in oklab,var(--enamel) 50%,#000);box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 25%,transparent)}
+.plate::before{left:4px}.plate::after{right:4px}
+.plate.tall{padding:14px 12px}.plate.tall::before,.plate.tall::after{left:50%;margin:0 0 0 -2.5px;top:4px}.plate.tall::after{top:auto;bottom:4px;right:auto}
+.plate.light{--enamel:color-mix(in oklab,var(--print) 86%,var(--sign));color:color-mix(in oklab,var(--sign) 38%,#111)}
+.plate.light::before,.plate.light::after{background:color-mix(in oklab,var(--enamel) 70%,#000)}
+.plate .acc{fill:color-mix(in oklab,var(--brand) 82%,var(--sign))}
+.plate.crest{padding:11px 33px}.plate .crest-mk{display:block;width:31px;height:74px;background:currentColor;-webkit-mask:url(/logos/uoft-crest-mask.png) center/100% 100% no-repeat;mask:url(/logos/uoft-crest-mask.png) center/100% 100% no-repeat}
+/* point at a work sign: a glint crosses its plate, the plate rocks a touch on its left bolt */
+.plate{background-image:linear-gradient(105deg,transparent 38%,color-mix(in srgb,#fff 32%,transparent) 50%,transparent 62%),radial-gradient(120% 120% at 20% 0,color-mix(in srgb,#fff 14%,transparent),transparent 60%);
+  background-color:var(--enamel);background-size:300% 100%,auto;background-repeat:no-repeat;background-position:100% 0,0 0;transform-origin:6px 50%}
+@media (prefers-reduced-motion:no-preference){
+  .plate{transition:transform .5s cubic-bezier(.34,1.7,.5,1)}
+}
+
+/* ── Work: every place down the right, newest first, scrolling freely; the list down the left stays put ── */
+.pw-body{display:grid;grid-template-columns:minmax(196px,250px) minmax(0,1fr);column-gap:clamp(40px,4.8vw,76px);align-items:start;margin-top:clamp(22px,3.4vh,40px)}
+#page-work .pw{padding-bottom:46svh}
+.pw-index{position:sticky;top:clamp(100px,14vh,128px);z-index:2}
+.pw-index ul{list-style:none;margin:0;padding:0}
+.pw-entry{display:block;scroll-margin-top:clamp(112px,15vh,140px)}
+.pw-entry+.pw-entry{margin-top:clamp(68px,11vh,110px)}
+.pw-entry:not(.on) .pw-detail{opacity:calc(.8 + .14 * var(--ink-boost,0))}
+.pw-entry:not(.on) .pw-detail:hover{opacity:.95}
+.pw-tab{all:unset;box-sizing:border-box;position:relative;display:flex;align-items:baseline;justify-content:space-between;gap:16px;
+  padding:11px 0 11px 26px;cursor:pointer;font:500 18px/1.3 var(--font-sign);letter-spacing:.005em;opacity:calc(.82 + .14 * var(--ink-boost,0));transition:opacity .3s var(--ease-out)}
+.pw-tab:hover{opacity:.92}
+.pw-tab[aria-current=true]{opacity:1;font-weight:600}
+.pw-tab:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:4px}
+.pw-tab::before{content:"";position:absolute;left:0;top:calc(50% - 1px);width:14px;height:2px;border-radius:1px;background:var(--rule);transform:scaleX(0);transform-origin:0 50%;
+  transition:transform .4s var(--ease-out)}
+.pw-tab:hover::before{transform:scaleX(.4)}
+.pw-tab[aria-current=true]::before{transform:none}
+.pw-yr{font-size:14px;font-weight:500;font-variant-numeric:tabular-nums;opacity:.9}
+.pw-detail{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:32px;align-items:start;transition:opacity .6s var(--ease-out),color .6s var(--ease-out)}
+.pw-dorg{margin:0;font-size:clamp(44px,4.2vw,60px);line-height:.88}
+.pw-role{margin:10px 0 0;font:600 18px/1.3 var(--font-sign)}
+.pw-meta{grid-column:2;grid-row:1;display:grid;justify-items:end;gap:3px;margin:0;font:500 15px/1.3 var(--font-sign);text-align:right}
+.pw-meta span:first-of-type{font-weight:600}.pw-meta span+span{opacity:.92}
+.pw-meta .plate{margin:0 0 12px;text-shadow:none;transform-origin:calc(100% - 6px) 50%}
+.pw-brief{grid-column:1 / -1;margin:20px 0 0;max-width:64ch;font:400 18px/1.52 var(--font-read)}
+.pw-brief.todo{font-style:italic;opacity:.78}
+.pw-foot{grid-column:1 / -1;display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px;margin-top:20px}
+.pw-stack{margin:0;display:flex;flex-wrap:wrap;gap:6px;flex:1 1 auto}
+.pw-stack span{font:500 13px/1 var(--font-sign);padding:6px 9px;border-radius:4px;background:color-mix(in srgb,currentColor 13%,transparent);text-shadow:none}
+.pw-open{display:inline-flex;align-items:center;gap:8px;flex:none;margin-left:auto;padding:8px 12px;border:0;border-radius:6px;cursor:pointer;
+  font:600 14px/1 var(--font-sign);color:inherit;background:color-mix(in srgb,currentColor 11%,transparent);transition:background var(--dur-2)}
+.pw-open:hover{background:color-mix(in srgb,currentColor 19%,transparent)}
+.pw-open:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+.pw-open svg{width:14px;height:14px;transition:transform .45s var(--ease-out)}
+/* the two words share one spot and cross-fade, so the button keeps its width */
+.pw-open .lbl{display:grid}.pw-open .lbl>span{grid-area:1/1;justify-self:end;transition:opacity .28s ease,translate .32s var(--ease-out)}
+.pw-open .less,.pw-open[aria-expanded=true] .more{opacity:0;translate:0 3px}.pw-open[aria-expanded=true] .less{opacity:1;translate:0 0}
+.pw-open[aria-expanded=true] svg{transform:rotate(180deg)}
+.pw-more{flex:1 0 100%}
+.pw-lede{margin:6px 0 14px;max-width:62ch;font:400 17px/1.5 var(--font-read)}
+.pw-in>ul{margin-top:0}
+.pw-more ul{margin:4px 0 0;padding:0;list-style:none;display:grid;gap:10px;font:400 17px/1.5 var(--font-read);max-width:62ch}
+.pw-more li{position:relative;padding-left:22px}
+.pw-more li::before{content:"";position:absolute;left:2px;top:.72em;width:9px;height:2px;border-radius:1px;background:var(--rule)}
+/* the logo plates shine: point at a place and a glint crosses its plate as it rocks a touch on its
+   bolt; pick a place and one glint goes across as the plate swings in */
+@media (prefers-reduced-motion:no-preference){
+  .pw-meta .plate{transition:transform .5s cubic-bezier(.34,1.7,.5,1),rotate .5s cubic-bezier(.34,1.7,.5,1)}
+  .pw-detail:hover .pw-meta .plate{background-position:0 0,0 0;rotate:-2deg;transition:background-position 1.15s cubic-bezier(.45,.05,.35,1),rotate .5s cubic-bezier(.34,1.7,.5,1)}
+  .pw-entry.on .pw-meta .plate{animation:plate-in .9s cubic-bezier(.34,1.5,.5,1) .12s both,plate-glint 1.15s cubic-bezier(.45,.05,.35,1) .5s}
+}
+@keyframes plate-in{from{transform:rotate(3deg) translateY(-4px)}to{transform:none}}
+@keyframes plate-glint{from{background-position:100% 0,0 0}to{background-position:0 0,0 0}}
+
+@media (max-width:900px){
+  .pw-body{display:block}
+  .pw-index{display:none}
+  .pw-entry+.pw-entry{margin-top:56px}
+  .pw-entry:not(.on) .pw-detail{opacity:1}
+  .pw-dorg{font-size:44px}
+  .pw-brief{font-size:18px}
+}
+@media (max-width:560px){
+  .pw-detail{grid-template-columns:1fr;padding-left:0}
+  .pw-meta{grid-column:1;grid-row:auto;justify-items:start;text-align:left;margin-top:14px}
+  .pw-meta .plate{transform:scale(.8);transform-origin:0 50%}
+}

@@ -1,0 +1,8 @@
+---
+/* two dialogs: a polaroid lifted out to full size, and a project's full story on its paper sheet */
+import Close from './icons/Close.astro';
+---
+<dialog class="viewer" id="viewer" aria-label="Print"><figure class="print big"><div class="ph"></div><figcaption></figcaption></figure><button class="story-close viewer-close" type="button" aria-label="Close"><Close /></button></dialog>
+<dialog class="story" id="story" aria-labelledby="story-title">
+  <article class="sheet"><button class="story-close" type="button" aria-label="Close"><Close /></button><div class="sheet-in"></div></article>
+</dialog>

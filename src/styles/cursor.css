@@ -1,0 +1,7 @@
+/* the pointer: a slim arrowhead drawn for the site (ui/cursor.ts paints it), chalk white, in the trail's colour over
+   anything you can click. It is the system cursor, so it never lags */
+@media (hover:hover) and (pointer:fine){
+  html,html *{cursor:var(--cur,auto)!important}
+  html :is(a,button,[role=button],[role=menuitem],label,summary,select,input[type=range],[tabindex]:not([tabindex="-1"])),html :is(a,button,[role=button],[role=menuitem],label,summary,[tabindex]:not([tabindex="-1"])) *{cursor:var(--cur-hot,pointer)!important}
+  html :is(input:not([type=range]),textarea){cursor:text!important}
+}

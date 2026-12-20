@@ -1,0 +1,13 @@
+---
+/* the time panel under the clock button: the mode, the hour, and a slider through the day. UI chrome, not site copy. */
+const marks = ['Dawn', 'Morning', 'Noon', 'Afternoon', 'Dusk', 'Night'];
+---
+<div class="timepanel" id="timepanel" role="dialog" aria-label="Time at the lookout">
+  <h2>Time at the lookout</h2>
+  <div class="seg" role="radiogroup" aria-label="How time moves" id="tp-mode"><button type="button" role="radio" data-m="live">Real time</button><button type="button" role="radio" data-m="cycle">Day cycle</button></div>
+  <div class="t-meta" id="tp-help">The scene follows your clock. Drag to see the rest of the day.</div>
+  <div class="now" id="tp-now"></div>
+  <input type="range" id="tp-range" min="0" max="1439" step="1" aria-label="Time of day" />
+  <div class="marks t-meta">{marks.map((m) => <span>{m}</span>)}</div>
+  <div class="row"><button class="btn" id="tp-act" type="button">Back to now</button></div>
+</div>

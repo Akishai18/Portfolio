@@ -1,0 +1,168 @@
+/* each project's mark is a small object from its own world, drawn like the rest of the page: off-white ink, flat fills,
+   the lamp's yellow and the trail's colour, and one small story that plays on a loop */
+.pmark{display:block;height:108px;margin:0 0 22px -6px}
+.pmark svg{display:block;height:100%;width:auto;overflow:visible}
+.pm-body{fill:var(--bg);stroke:var(--ink);stroke-width:3;stroke-linejoin:round}
+.pm-ink{fill:none;stroke:var(--ink);stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+.pm-thin{fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linecap:round;opacity:.5}
+.pm-lamp{fill:var(--lamp);stroke:var(--ink);stroke-width:3;stroke-linejoin:round;transition:fill .35s}
+.pm-lamp.flag{fill:var(--stamp)}
+.pm-tint{fill:color-mix(in oklab,var(--blaze) 55%,var(--ink));stroke:var(--ink);stroke-width:3;stroke-linejoin:round}
+.pm-cream{fill:var(--print);stroke:var(--ink);stroke-width:3;stroke-linejoin:round}
+.pm-acc{fill:none;stroke:var(--blaze);stroke-width:3;stroke-linecap:round}
+.pm-warn{fill:none;stroke:var(--stamp);stroke-width:2.2;stroke-linecap:round}
+.pm-say{fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round}
+.pm-plane{fill:var(--ink)}.pm-beacon{fill:var(--stamp)}.pm-flag{fill:var(--blaze)}
+.pm-water{fill:color-mix(in srgb,var(--blaze) 16%,transparent)}
+.pm-sun{fill:var(--lamp);stroke:var(--ink);stroke-width:2.6}
+.pm-bolt{fill:var(--stamp);stroke:var(--ink);stroke-width:1.8;stroke-linejoin:round}
+.pm-flo{fill:var(--stamp)}.pm-fli{fill:var(--lamp)}
+.pm-cone{fill:var(--blaze);opacity:.18}.pm-fc{fill:none;stroke:var(--blaze);stroke-width:1.6;stroke-dasharray:2.5 3}.pm-now{fill:var(--blaze)}
+.pm-band1{fill:color-mix(in srgb,var(--blaze) 13%,transparent)}.pm-band2{fill:color-mix(in srgb,var(--stamp) 16%,transparent)}
+.pm-led{fill:var(--blaze)}
+.pm-code{fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round;opacity:.75;transition:stroke .2s}.pm-code.bad{stroke:var(--stamp);opacity:1}.pm-code.fixed{stroke:var(--blaze);opacity:1}
+.pm-wick{stroke:var(--ink);stroke-width:1.2}.pm-wick.t{stroke:var(--blaze)}
+.pm-cdl{fill:var(--ink);stroke:var(--ink);stroke-width:1.2}.pm-cdl.up{fill:var(--bg)}.pm-cdl.t{stroke:var(--blaze);fill:var(--blaze)}.pm-cdl.t.up{fill:var(--bg)}
+.pm-wk{stroke:var(--ink);stroke-width:2.4;stroke-linecap:round}.pm-wk.t{stroke:var(--blaze)}
+.pm-cd{fill:var(--ink);stroke:var(--ink);stroke-width:2.4;stroke-linejoin:round}.pm-cd.up{fill:var(--bg)}.pm-cd.t{fill:var(--blaze);stroke:var(--blaze)}.pm-cd.t.up{fill:var(--bg)}
+.pm-okc{fill:var(--blaze)}.pm-lbl{font:600 6px var(--font-sign);fill:var(--blaze);letter-spacing:.04em}.pm-okm{fill:none;stroke:var(--bg);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ── Projects: all seven listed down the left, staying put, while the right side scrolls freely down through them.
+   Each big project hangs on its own line; the smaller ones are notes, three to a line ── */
+#page-projects .pw{width:var(--pp-w,min(1160px,calc(100% - 2 * max(var(--gutter),11vw))));margin-left:var(--pp-l,auto);margin-right:auto;padding:clamp(92px,12.5vh,128px) 0 40svh}
+.pp-line{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none;display:none;color:#2b0b27;opacity:.62}
+.pg.strung .pp-line{display:block}
+.pg:has(.pp-info[data-ink=light]) .pp-line{color:#f4f1fb;opacity:.5}
+.pp-line path{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
+.pp-line .knots{stroke-width:2.2}
+.pp-print{all:unset;box-sizing:border-box;display:block;position:relative;z-index:1;width:100%;cursor:pointer;background:var(--print);border-radius:2px;padding:10px 10px 40px;
+  box-shadow:0 18px 34px rgba(1,0,30,.42),0 2px 4px rgba(1,0,30,.25);rotate:var(--r);translate:0 var(--drop,0px);transform-origin:50% -6px;transition:box-shadow .4s var(--ease-out)}
+.pp-print:hover{box-shadow:0 26px 48px rgba(1,0,30,.5),0 2px 4px rgba(1,0,30,.25)}
+.pp-print:focus-visible{outline:2px solid var(--focus);outline-offset:5px}
+.pp-ph{display:block;position:relative;aspect-ratio:16/9;overflow:hidden;background:#1d1a2a}
+.pp-ph video,.pp-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.pp-cap{position:absolute;left:14px;right:10px;bottom:10px;font:400 clamp(17px,1.5vw,22px)/1 "Nothing You Could Do",cursive;color:#3b3550;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;rotate:-.8deg;transform-origin:0 50%}
+.pg.strung .pp-print::before,.pg.strung .pnote::before{content:"";position:absolute;left:50%;top:-13px;width:9px;height:24px;margin-left:-4.5px;border-radius:2px 2px 3px 3px;z-index:1;
+  background:linear-gradient(90deg,color-mix(in oklab,#d3ab73 74%,var(--sign)) 0 44%,color-mix(in oklab,#9c7444 74%,var(--sign)) 44% 56%,color-mix(in oklab,#d3ab73 74%,var(--sign)) 56%);
+  box-shadow:0 1px 2px rgba(1,0,30,.4)}
+@keyframes pp-swing{0%{rotate:var(--r)}18%{rotate:calc(var(--r) + 3deg)}42%{rotate:calc(var(--r) - 2deg)}66%{rotate:calc(var(--r) + .9deg)}84%{rotate:calc(var(--r) - .3deg)}100%{rotate:var(--r)}}
+@keyframes pp-settle{0%{rotate:calc(var(--r) - 4deg)}30%{rotate:calc(var(--r) + 2.2deg)}58%{rotate:calc(var(--r) - 1deg)}80%{rotate:calc(var(--r) + .35deg)}100%{rotate:var(--r)}}
+.pp-print.swing,.pnote.swing{animation:pp-swing 1.8s cubic-bezier(.3,.6,.4,1)}
+.pp-print.settle,.pnote.settle{animation:pp-settle 1.9s cubic-bezier(.3,.6,.4,1) both}
+/* a project: the print as big as the clearing allows, and beside it the writing with its figures */
+/* the print and its words share the row more evenly now the summaries run longer: a column of about 60 characters, not 35 */
+.ppd-body{display:grid;grid-template-columns:minmax(0,52fr) minmax(24px,3.5fr) minmax(0,44.5fr);align-items:start}
+.ppd-body .pp-print{grid-column:1;grid-row:1}
+.pp-facts{display:flex;flex-wrap:wrap;gap:16px clamp(18px,1.8vw,28px);margin:22px 0 4px}
+.pp-facts div{flex:0 1 auto;max-width:150px;min-width:0}
+.pp-facts dt{font:400 clamp(34px,2.9vw,44px)/.9 var(--font-poster);letter-spacing:var(--poster-track);white-space:nowrap}
+.pp-facts .lt{font:300 .66em/1 var(--font-sign);margin-right:2px;vertical-align:.1em}
+.pp-facts dd{margin:6px 0 0;font:500 12.5px/1.32 var(--font-sign);opacity:.82}
+.pp-facts .todo dt{opacity:.28}.pp-facts .todo dd{font-style:italic;opacity:.6}
+.pp-info{grid-column:3;grid-row:1;padding-top:26px}
+.pp-head{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;align-items:end}
+.pp-head .pp-name{grid-column:1;grid-row:1}.pp-head .pp-sub{grid-column:1 / -1;grid-row:2}
+/* the marks, drawn in the words' own ink so they read on whatever sky is behind them: the outlines in
+   the ink, the bodies a faint wash of it, and the accents in the projects' blue, deepened or lightened to suit */
+.pp-head .pmark{grid-column:2;grid-row:1;align-self:end;height:clamp(60px,6vw,88px);margin:0 -4px -2px 0;
+  --ink:currentColor;--bg:color-mix(in srgb,currentColor 7%,transparent);--blaze:color-mix(in oklab,#4cc8e6 70%,currentColor)}
+.pp-head .pmark svg{display:block;height:100%;width:auto;overflow:visible}
+.pp-name{margin:0;font-size:clamp(44px,3.9vw,58px);line-height:.88}
+.pp-sub{margin:8px 0 0;font:600 18px/1.3 var(--font-sign)}
+.pp-what{margin:11px 0 0;font:400 16px/1.52 var(--font-read)}
+.pp-why{margin:9px 0 0;font:italic 400 15.5px/1.48 var(--font-read);opacity:.86}
+.pp-stack{margin:12px 0 0;font:500 13.5px/1.4 var(--font-sign);opacity:.82}
+/* what it's built with, as the same small chips the Work page uses */
+.pp-chips{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0 0;padding:0;list-style:none}
+.pp-chips li{font:500 12.5px/1 var(--font-sign);padding:6px 9px;border-radius:4px;background:color-mix(in srgb,currentColor 13%,transparent);text-shadow:none}
+.pp-chips.todo{display:block;font:italic 500 13px/1.3 var(--font-sign);opacity:.6}
+.pp-acts{margin:14px 0 0;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.pp-acts .pw-open{margin-left:0}
+.pp-info .pw-lede{font-size:16px;margin:12px 0 12px}
+.pp-info .pw-more ul{margin-top:14px;gap:9px;font-size:16px;max-width:60ch}
+.pp-info{container-type:inline-size}
+/* in a narrow column the links keep their icons and lose their words to the screen reader only, so the row stays one row */
+@container (max-width:268px){.pp-acts .pp-link{padding:6px 2px}.pp-acts .pp-link>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
+.pp-more{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;font:600 14px/1 var(--font-sign);padding:8px 12px;border-radius:6px;background:color-mix(in srgb,currentColor 11%,transparent);transition:background var(--dur-2)}
+.pp-more:hover{background:color-mix(in srgb,currentColor 19%,transparent)}
+.pp-more:focus-visible,.pp-link:focus-visible,.ppx-index a:focus-visible{outline:2px solid var(--focus);outline-offset:3px;border-radius:4px}
+.pp-more svg{width:13px;height:13px}
+/* the project's own links: plain, an icon and a word, beside the full story; one still to come is faint */
+.pp-link{display:inline-flex;align-items:center;gap:6px;padding:6px 4px;font:600 14px/1 var(--font-sign);color:inherit;text-decoration:none;opacity:.88}
+.pp-link:hover{opacity:1;text-decoration:underline;text-underline-offset:3px}
+.pp-link.todo{opacity:.45;cursor:default}.pp-link.todo:hover{text-decoration:none}
+.pp-link svg{width:15px;height:15px;fill:currentColor;flex:none}
+.pp-more{min-height:16px}
+/* the smaller ones: paper notes pegged on the line, each with a photo taped on beside its name */
+.pp-notes{display:flex;gap:22px;align-items:flex-start}
+.pnote{position:relative;flex:1 1 0;min-width:0;box-sizing:border-box;background:var(--print);color:#2b0b27;padding:18px 18px 15px;border-radius:2px;text-shadow:none;rotate:var(--r);translate:0 var(--drop,0px);transform-origin:50% -6px;
+  box-shadow:0 16px 30px rgba(1,0,30,.38),0 2px 4px rgba(1,0,30,.22);transition:box-shadow .4s var(--ease-out)}
+.pnote.lit{box-shadow:0 0 0 3px color-mix(in srgb,var(--rule) 70%,transparent),0 16px 30px rgba(1,0,30,.38)}
+.pnote::before{width:8px!important;height:21px!important;top:-11px!important;margin-left:-4px!important}
+.pn-top{display:grid;grid-template-columns:minmax(0,61fr) minmax(0,39fr);column-gap:18px;align-items:start}
+.pn-ph{position:relative;display:block;aspect-ratio:16/10;padding:6px 6px 16px;background:#fbf9f4;rotate:var(--rp,-1deg);box-shadow:0 1px 2px rgba(43,11,39,.18),0 5px 12px rgba(43,11,39,.14);margin:2px 0 0 -2px}
+.pn-ph img{display:block;width:100%;height:100%;object-fit:cover}
+/* two strips of tape hold it to the paper */
+.pn-ph::before,.pn-ph::after{content:"";position:absolute;top:-8px;width:44px;height:15px;background:rgba(250,246,236,.62);box-shadow:0 0 0 .5px rgba(43,11,39,.07);-webkit-backdrop-filter:blur(1px);backdrop-filter:blur(1px)}
+.pn-ph::before{left:-12px;rotate:-28deg}
+.pn-ph::after{right:-12px;rotate:24deg}
+/* a picture not taken yet: an instant print that hasn't come through */
+.pn-ph.blank>span{display:flex;align-items:center;justify-content:center;width:100%;height:100%;box-sizing:border-box;
+  background:radial-gradient(120% 90% at 30% 25%,#5d556b 0,#433c51 48%,#2e2a3a 100%);color:rgba(236,232,244,.55);font:400 17px/1 "Nothing You Could Do",cursive;letter-spacing:.01em}
+.ppd-also .pn-top{display:block}
+.ppd-also .pnote{padding:14px 14px 14px}
+.ppd-also .pn-ph{margin:2px 0 0}
+.ppd-also .pnote h3{padding-top:14px;font-size:24px}
+.ppd-also .pnote .w{margin-top:8px;font-size:14.5px;line-height:1.45}
+.ppd-also .pnote .pp-stack{margin-top:8px;font-size:12.5px}
+.ppd-also .solo .pp-notes{justify-content:center}
+.ppd-also .solo .pnote{flex:0 1 calc((100% - 44px) / 3)}
+@media (max-width:900px){.ppd-also .pp-notes{align-items:stretch}.ppd-also .solo .pnote{flex:none}}
+@media (min-width:901px) and (max-width:1180px){.ppd-also .pnote h3{font-size:21px}.ppd-also .pnote .w{font-size:13.5px}.ppd-also .pp-notes{gap:16px}.ppd-also .solo .pnote{flex-basis:calc((100% - 32px) / 3)}}
+.pnote h3{margin:0;padding-top:4px;font:400 28px/1.05 "Nothing You Could Do",cursive;color:#2b2140;overflow-wrap:break-word}
+.pnote .w{margin:16px 0 0;font:400 15.5px/1.48 var(--font-read)}
+.pnote .pp-stack{margin-top:10px;color:#5b4a63;opacity:1}
+.pnote .pp-acts{margin-top:12px}
+.pnote .pp-more{background:rgba(43,11,39,.08)}
+.pnote .pp-link{color:#2b0b27}
+/* "Also built" is titled like the three above it, so it reads as the fourth stop the list on the left says it is */
+.pp-also-h{margin:0}
+/* the list down the left */
+.ppx-grid{display:grid;grid-template-columns:minmax(178px,198px) minmax(0,1fr);column-gap:clamp(22px,2.3vw,38px);margin-top:clamp(36px,5vh,50px);align-items:start}
+.ppx-index{position:sticky;top:clamp(100px,14vh,128px);z-index:2}
+.ppx-index ul{list-style:none;margin:0;padding:0}
+.ppx-index a{position:relative;display:flex;align-items:center;gap:10px;padding:6px 0 6px 21px;color:inherit;text-decoration:none;font:500 17px/1.25 var(--font-sign);opacity:.7;transition:opacity .3s var(--ease-out)}
+.ppx-index a:hover{opacity:.92}
+.ppx-index a.on{opacity:1;font-weight:600}
+.ppx-index a::before{content:"";position:absolute;left:0;top:50%;width:13px;height:2px;border-radius:1px;background:var(--rule);transform:scaleX(0);transform-origin:0 50%;transition:transform .35s var(--ease-out)}
+.ppx-index a.on::before{transform:none}
+.ppx-index .th{width:46px;height:27px;flex:none;border:3px solid var(--print);border-bottom-width:6px;box-shadow:0 3px 8px rgba(1,0,30,.35);background:#222 center/cover}
+.ppx-index small{display:block;font:400 13px/1.3 var(--font-sign);opacity:.82;margin-top:2px}
+.ppx-index .grp{margin:16px 0 4px 21px;font:600 13px/1.3 var(--font-sign);opacity:.72}
+/* "Also built" is the one two-word name in the list: it borrows a little of the gap beside the list so it stays on one line */
+.ppx-index a[data-stop=also]{margin-right:-16px}
+.ppx-index .txt a{padding:4px 0 4px 21px;font-size:16px}
+
+/* 1 · scroll down */
+.ppd-sec{position:relative;scroll-margin-top:clamp(112px,15vh,140px)}
+.ppd-sec + .ppd-sec{margin-top:clamp(72px,11vh,110px)}
+.ppd-sec .pp-line,.ppd-row .pp-line{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 70px);mask-image:linear-gradient(90deg,transparent 0,#000 70px)}
+.ppd-body .pp-print{max-width:calc((84svh - 270px) * 1.78)}
+.ppd-row{position:relative;padding-top:34px}
+.ppd-row + .ppd-row{margin-top:28px}
+.ppd-row .pnote{scroll-margin-top:clamp(140px,18vh,170px)}
+
+@media (min-width:901px) and (max-height:820px){.ppx-grid{grid-template-columns:minmax(150px,168px) minmax(0,1fr)}.ppx-index small{display:none}.ppx-index a{padding-top:4px;padding-bottom:4px}.ppx-index .grp{margin-top:10px}.pp-what{font-size:15.5px}.pp-why{font-size:15px}.pp-name{font-size:44px}.pp-facts dt{font-size:34px}.pp-facts{margin-top:18px}}
+
+@media (max-width:900px){
+  #page-projects{overflow-y:auto!important}
+  #page-projects .pw{width:auto;margin:0 var(--gutter);padding-top:132px}
+  .ppx-grid{display:block}
+  .ppx-index{display:none}
+  .ppd-body{display:block}
+  .ppd-body .pp-print{max-width:520px}
+  .pp-facts{flex-wrap:wrap;margin-top:20px}
+  .pp-info{padding-top:20px}
+  .pp-notes{flex-direction:column;gap:26px}
+  .pn-top{display:block}.pn-ph{margin-right:4px}.pnote h3{padding-top:14px}
+}
