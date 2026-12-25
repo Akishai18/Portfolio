@@ -1,0 +1,12 @@
+{
+  "rewrites": [
+    {
+      "source": "/gh/banner.svg",
+      "destination": "https://raw.githubusercontent.com/Akishai18/Akishai18/banner/banner.svg"
+    },
+    {
+      "source": "/gh/:file",
+      "destination": "https://raw.githubusercontent.com/Akishai18/Akishai18/main/assets/:file"
+    }
+  ]
+}
